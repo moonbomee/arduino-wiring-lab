@@ -24,7 +24,7 @@ export const PARTS = {
   pir: { legs: ['VCC', 'OUT', 'GND'], step: 1, need: { VCC: 4.5 } },
   ir: { legs: ['VCC', 'GND', 'OUT'], step: 1, need: { VCC: 3.2 } },
   ultrasonic: { legs: ['VCC', 'TRIG', 'ECHO', 'GND'], step: 1, need: { VCC: 4.5 } },
-  accel: { legs: ['GND', 'VCC', 'SDA', 'SCL'], step: 1, need: { VCC: 3.2 } },
+  accel: { legs: ['GND', 'VCC', 'CS', 'INT1', 'INT2', 'SDO', 'SDA', 'SCL'], step: 1, need: { VCC: 3.2 } },
 };
 PARTS.driver.need = { VCC1: 4.5, VCC2: 4.5 };
 // 수업 코드의 patterns와 같은 숫자 모양
