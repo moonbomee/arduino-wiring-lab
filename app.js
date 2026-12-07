@@ -28,9 +28,12 @@ const numberOf = id => id.split('-').slice(0, 2).map(Number).join('-');
 async function init() {
   const ids = await getJson('problems/index.json');
   const id = new URLSearchParams(location.search).get('p') || ids[0];
-  const titles = await Promise.all(ids.map(i => getJson(`problems/${i}.json`).then(p => p.title, () => '(파일 오류)')));
-  $('list').append(...ids.map((i, n) => new Option(`${numberOf(i)}  ${titles[n]}`, i, false, i === id)));
-  $('list').onchange = e => { location.search = '?p=' + encodeURIComponent(e.target.value); };
+  const at = ids.indexOf(id);
+  $('position').textContent = `${at + 1} / ${ids.length}`;
+  for (const [button, to] of [['prev', ids[at - 1]], ['next', ids[at + 1]]]) {
+    $(button).disabled = !to;
+    $(button).onclick = () => { location.search = '?p=' + encodeURIComponent(to); };
+  }
 
   if (!/^[\w-]+$/.test(id)) throw new Error('문제 id에는 영문, 숫자, -, _만 쓸 수 있어요');
   const loaded = loadProblem(await getJson(`problems/${id}.json`), p => points.has(p));
@@ -213,6 +216,7 @@ function showResult(kind, title, errors) {
   if (errors.length) {
     box.append(...hints(errors));
   } else {
+    if (!$('next').disabled) box.prepend(node('button', { className: 'primary', textContent: '다음 문제', onclick: () => $('next').click() }));
     startDemo(box);
     if (problem.explain_ko) box.append(node('p', { className: 'note', textContent: problem.explain_ko }));
   }
