@@ -1,0 +1,33 @@
+{
+  "title": "가변저항으로 LED 밝기 조절",
+  "question_en": "The brightness of the LED must change as the potentiometer is turned. Read the sketch and draw all jumper wires.",
+  "question_ko": "가변저항을 돌리면 LED의 밝기가 바뀌어야 한다. 스케치를 읽고 점퍼선을 모두 그려라.",
+  "sketch": [
+    "int vResistor = A0;",
+    "int pin_LED = 2;",
+    "",
+    "void setup() {",
+    "  pinMode(vResistor, INPUT);",
+    "  pinMode(pin_LED, OUTPUT);",
+    "}",
+    "",
+    "void loop() {",
+    "  int ADC_value = analogRead(vResistor);",
+    "  int PWM_value = ADC_value >> 2;",
+    "  analogWrite(pin_LED, PWM_value);",
+    "}"
+  ],
+  "parts": [
+    { "id": "R1", "type": "resistor", "ohms": 220, "at": ["e5", "f5"] },
+    { "id": "LED1", "type": "led", "at": ["h9", "j11"] },
+    { "id": "VR1", "type": "pot", "ohms": 10000, "at": "j21" }
+  ],
+  "pins": { "A0": "INPUT", "D2": "OUTPUT" },
+  "states": [
+    { "turn": { "VR1": 0 }, "read": { "A0": 0 }, "write": { "D2": 0 }, "expect": { "LED1": 0 } },
+    { "turn": { "VR1": 0.5 }, "read": { "A0": 511 }, "write": { "D2": 127 }, "expect": { "LED1": 127 } },
+    { "turn": { "VR1": 1 }, "read": { "A0": 1023 }, "write": { "D2": 255 }, "expect": { "LED1": 255 } }
+  ],
+  "solution": [["GND", "g21"], ["A0", "g22"], ["5V", "g23"], ["D2", "a5"], ["h5", "g9"], ["g11", "GND.2"]],
+  "explain_ko": "가변저항: 양 끝 5V·GND, 가운데 A0"
+}

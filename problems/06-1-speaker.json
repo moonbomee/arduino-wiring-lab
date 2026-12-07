@@ -1,0 +1,36 @@
+{
+  "title": "스피커로 멜로디 재생",
+  "question_en": "The sketch plays a melody on the speaker. Connect the speaker through the 220 Ω resistor and draw all jumper wires.",
+  "question_ko": "스케치는 스피커로 멜로디를 연주한다. 220Ω 저항을 거쳐 스피커를 연결하고 점퍼선을 모두 그려라.",
+  "sketch": [
+    "#include <pitches.h>",
+    "int speakerPin = 57;",
+    "int melody[] = {NOTE_G4, NOTE_G4,",
+    "  NOTE_A4, NOTE_A4, NOTE_G4, 0};",
+    "int noteDuration = 4;",
+    "",
+    "void setup() {",
+    "}",
+    "",
+    "void loop() {",
+    "  for (int i = 0; i < 6; i++) {",
+    "    int len = 1000 / noteDuration;",
+    "    tone(speakerPin, melody[i], len);",
+    "    delay(len);",
+    "    noTone(speakerPin);",
+    "  }",
+    "  while (true);",
+    "}"
+  ],
+  "parts": [
+    { "id": "R1", "type": "resistor", "ohms": 220, "at": ["e12", "f12"] },
+    { "id": "SP1", "type": "speaker", "at": "j16" }
+  ],
+  "pins": { "57": "OUTPUT" },
+  "states": [
+    { "name": "tone", "write": { "57": "TONE" }, "expect": { "SP1": "sound" } },
+    { "name": "noTone", "write": { "57": "LOW" }, "expect": { "SP1": "silent" } }
+  ],
+  "solution": [["57", "a12"], ["h12", "h16"], ["g18", "GND"]],
+  "explain_ko": "57번 = A3 · 핀 → 저항 → 스피커 + → GND"
+}

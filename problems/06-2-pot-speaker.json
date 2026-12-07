@@ -1,0 +1,36 @@
+{
+  "title": "가변저항으로 음 고르기",
+  "question_en": "The note played by the speaker is selected with the potentiometer. Read the sketch and draw all jumper wires.",
+  "question_ko": "스피커가 내는 음을 가변저항으로 고른다. 스케치를 읽고 점퍼선을 모두 그려라.",
+  "sketch": [
+    "#include <pitches.h>",
+    "int melody[] = {0, NOTE_C4, NOTE_D4,",
+    "  NOTE_E4, NOTE_F4, NOTE_G4,",
+    "  NOTE_A4, NOTE_B4, NOTE_C5};",
+    "int speakerPin = 57;",
+    "",
+    "void setup() {",
+    "  pinMode(speakerPin, OUTPUT);",
+    "}",
+    "",
+    "void loop() {",
+    "  long R = analogRead(56);",
+    "  int mel = map(R, 0, 1023, 0, 8);",
+    "  if (mel == 0) noTone(speakerPin);",
+    "  else tone(speakerPin, melody[mel]);",
+    "}"
+  ],
+  "parts": [
+    { "id": "R1", "type": "resistor", "ohms": 220, "at": ["e5", "f5"] },
+    { "id": "SP1", "type": "speaker", "at": "j9" },
+    { "id": "VR1", "type": "pot", "ohms": 10000, "at": "j22" }
+  ],
+  "pins": { "56": "INPUT", "57": "OUTPUT" },
+  "states": [
+    { "turn": { "VR1": 0 }, "read": { "56": 0 }, "write": { "57": "LOW" }, "expect": { "SP1": "silent" } },
+    { "turn": { "VR1": 0.5 }, "read": { "56": 511 }, "write": { "57": "TONE" }, "expect": { "SP1": "sound" } },
+    { "turn": { "VR1": 1 }, "read": { "56": 1023 }, "write": { "57": "TONE" }, "expect": { "SP1": "sound" } }
+  ],
+  "solution": [["GND", "g22"], ["56", "g23"], ["5V", "g24"], ["57", "a5"], ["h5", "h9"], ["g11", "GND.2"]],
+  "explain_ko": "56번 = A2, 57번 = A3"
+}
