@@ -1,11 +1,14 @@
 import { grade, loadProblem, internalNet, stateName, pinName } from './engine.js?v=4';
 import { WIDTH, HEIGHT, points, drawBase, drawParts, drawWires, wirePath, pointName } from './board.js?v=4';
+import { markSolved } from './progress.js?v=1';
+import { setupList } from './list.js?v=1';
 
 const $ = id => document.getElementById(id);
 const svg = $('board'), scroll = $('scroll');
 svg.setAttribute('viewBox', `0 0 ${WIDTH} ${HEIGHT}`);
 
 let problem;
+let problemId;
 let wires = [];        // { ends: [id, id], n: 만든 순서(색) }
 let history = [];
 let count = 0;
@@ -31,7 +34,9 @@ async function init() {
   const ids = await getJson('problems/index.json');
   const id = new URLSearchParams(location.search).get('p') || ids[0];
   const at = ids.indexOf(id);
-  $('position').textContent = `${at + 1} / ${ids.length}`;
+  $('position').querySelector('span').textContent = `${at + 1} / ${ids.length}`;
+  $('position').setAttribute('aria-label', `전체 문제, 지금 ${at + 1} / ${ids.length}`);
+  setupList({ ids, current: id, numberOf, titleOf: async i => (await getJson(`problems/${i}.json`)).title });
   for (const [button, to] of [['prev', ids[at - 1]], ['next', ids[at + 1]]]) {
     $(button).disabled = !to;
     $(button).onclick = () => { location.search = '?p=' + encodeURIComponent(to); };
@@ -41,6 +46,7 @@ async function init() {
   const loaded = loadProblem(await getJson(`problems/${id}.json`), p => points.has(p));
   if (loaded.errors.length) return fail(`problems/${id}.json을 고쳐야 해요\n- ${loaded.errors.join('\n- ')}`);
   problem = loaded.problem;
+  problemId = id;
   document.title = `${numberOf(id)} ${problem.title}`;
   $('number').textContent = numberOf(id);
   $('questionEn').textContent = problem.question_en;
@@ -298,6 +304,7 @@ $('grade').onclick = () => {
   $('draft').innerHTML = '';
   stopDemo();
   const g = grade(problem, wires.map(w => w.ends));
+  if (g.ok) markSolved(problemId);
   $('answer').hidden = false;
   showResult(g.ok ? 'good' : 'bad', g.ok ? '정답' : '오답', g.errors);
   say();
@@ -320,6 +327,7 @@ $('names').onchange = e => {
 
 $('clear').onclick = () => change([]);
 addEventListener('keydown', e => {
+  if ($('list').open) return;
   if (e.key === 'Escape' && start) { start = null; $('draft').innerHTML = ''; say(); }
   if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key === 'z' && !showAnswer && history.length) { e.preventDefault(); wires = history.pop(); changed(); }
 });
