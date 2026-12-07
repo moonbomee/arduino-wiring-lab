@@ -48,7 +48,7 @@ python3 -m http.server 8303 --bind 127.0.0.1
   - `sense` 센서 상황. `pir`·`ir`은 `true`/`false`(감지), `ultrasonic`은 거리(cm).
   - `read` 입력 핀마다 읽혀야 하는 값: `HIGH`/`LOW`/`PULSE` 또는 `analogRead` 값 0~1023.
   - `write` 코드가 출력 핀마다 내보내는 값: `HIGH`/`LOW`/`PULSE`/`TONE` 또는 `analogWrite` 값 0~255.
-  - `expect` 부품이 해야 하는 동작: LED `on`/`off`/0~255, 7세그먼트 숫자(`""`는 꺼짐), 스피커 `sound`/`silent`, 모터 -255~255(부호는 방향, 전체가 반대로 돌아도 정답).
+  - `expect` 부품이 해야 하는 동작: LED `on`/`off`/0~255, 4자리 7세그먼트 네 글자(`"0511"`, 빈 자리는 공백), 스피커 `sound`/`silent`, 모터 -255~255(부호는 방향, 전체가 반대로 돌아도 정답).
   - 해당 없는 칸은 뺀다. 정답이면 상태를 적은 순서대로 자동으로 번갈아 보여 준다.
   - 상태 이름은 자동으로 붙고, `name`으로 바꿀 수 있다.
 - `groups`: 핀 여러 개를 한 이름으로 묶는다. `{"SEG": ["58", …, "64"]}`로 두면 `"pins": {"SEG": "OUTPUT"}`, `"write": {"SEG": "1111110"}`(순서대로 1=HIGH).
@@ -73,7 +73,7 @@ python3 -m http.server 8303 --bind 127.0.0.1
 | `speaker` | +, - | |
 | `motor` | 두 다리 | |
 | `driver` | L293D 1~16번 다리 | `"at": "e8"`처럼 1번 다리 구멍만 적는다(e열) |
-| `seg7` | 1~10번 다리 (e d COM c dp b a COM f g) | `common` 필수(`anode`/`cathode`). `at`은 1번 다리(c열). 숫자 모양을 바꾸려면 `digits`: `{"7": "abcf"}` |
+| `seg4` | 1~12번 다리 (e d dp c g 자리4 b 자리3 자리2 f a 자리1) | 4자리, 공통 음극. `at`은 1번 다리(b열). `ohms`는 세그먼트 8개 다리에 달린 저항 |
 | `pir` | VCC, OUT, GND | |
 | `ir` | VCC, GND, OUT | 물체가 있으면 OUT이 LOW |
 | `ultrasonic` | VCC, TRIG, ECHO, GND | |

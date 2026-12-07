@@ -1,5 +1,5 @@
-import { grade, loadProblem, internalNet, stateName, pinName } from './engine.js?v=3';
-import { WIDTH, HEIGHT, points, drawBase, drawParts, drawWires, wirePath, pointName } from './board.js?v=3';
+import { grade, loadProblem, internalNet, stateName, pinName } from './engine.js?v=4';
+import { WIDTH, HEIGHT, points, drawBase, drawParts, drawWires, wirePath, pointName } from './board.js?v=4';
 
 const $ = id => document.getElementById(id);
 const svg = $('board'), scroll = $('scroll');
@@ -44,7 +44,7 @@ async function init() {
   $('questionEn').textContent = problem.question_en;
   $('questionKo').textContent = problem.question_ko;
   $('sketch').textContent = problem.sketch;
-  $('namesBox').hidden = !problem.parts.some(p => p.type === 'driver' || p.type === 'seg7');
+  $('namesBox').hidden = !problem.parts.some(p => p.type === 'driver' || p.type === 'seg4');
   svg.innerHTML = `<g>${drawBase()}</g><g id="glow"></g><g id="parts"></g><g id="wires" class="wires"></g><g id="over" pointer-events="none"></g><g id="draft" pointer-events="none"></g>`;
   document.querySelector('main').hidden = false;
   say();
@@ -251,7 +251,7 @@ function startDemo(box) {
 
 function expectText([id, v]) {
   const type = problem.parts.find(p => p.id === id).type;
-  if (type === 'seg7') return `${id} "${v}"`;
+  if (type === 'seg4') return `${id} "${v}"`;
   if (type === 'speaker') return `${id} ${v === 'sound' ? '소리' : '조용'}`;
   if (type === 'motor') return `${id} ${v ? `${v > 0 ? '정방향' : '역방향'} ${Math.abs(v)}` : '정지'}`;
   if (typeof v === 'number') return `${id} ${v ? `밝기 ${v}` : '꺼짐'}`;
