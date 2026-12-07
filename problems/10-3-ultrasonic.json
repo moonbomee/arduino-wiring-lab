@@ -1,0 +1,38 @@
+{
+  "title": "초음파 센서",
+  "question_en": "The LED becomes brighter as an object gets closer than 100 cm to the ultrasonic sensor. Read the sketch and draw all jumper wires.",
+  "question_ko": "물체가 초음파 센서에 100cm보다 가까워질수록 LED가 밝아진다. 스케치를 읽고 점퍼선을 모두 그려라.",
+  "sketch": [
+    "int trigPin = 3;",
+    "int echoPin = 2;",
+    "int led1Pin = 11;",
+    "void setup() {",
+    "  pinMode(trigPin, OUTPUT);",
+    "  pinMode(echoPin, INPUT);",
+    "  pinMode(led1Pin, OUTPUT);",
+    "}",
+    "void loop() {",
+    "  digitalWrite(trigPin, HIGH);",
+    "  delay(10);",
+    "  digitalWrite(trigPin, LOW);",
+    "  float t = pulseIn(echoPin, HIGH);",
+    "  float d = t * 340 / 10000 / 2;",
+    "  int bright = 0;",
+    "  if (d <= 100)",
+    "    bright = map(d, 100, 0, 0, 255);",
+    "  analogWrite(led1Pin, bright);",
+    "}"
+  ],
+  "parts": [
+    { "id": "US1", "type": "ultrasonic", "at": "j4" },
+    { "id": "R1", "type": "resistor", "ohms": 220, "at": ["e14", "f14"] },
+    { "id": "LED1", "type": "led", "at": ["h18", "j20"] }
+  ],
+  "pins": { "3": "OUTPUT", "2": "INPUT", "11": "OUTPUT" },
+  "states": [
+    { "sense": { "US1": 50 }, "read": { "2": "PULSE" }, "write": { "3": "PULSE", "11": 127 }, "expect": { "LED1": 127 } },
+    { "sense": { "US1": 150 }, "read": { "2": "PULSE" }, "write": { "3": "PULSE", "11": 0 }, "expect": { "LED1": 0 } }
+  ],
+  "solution": [["5V", "g4"], ["3", "g5"], ["2", "g6"], ["GND", "g7"], ["11", "a14"], ["h14", "g18"], ["g20", "GND.2"]],
+  "explain_ko": "TRIG 3번(출력) · ECHO 2번(입력)"
+}

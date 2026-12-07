@@ -1,0 +1,38 @@
+{
+  "title": "가속도 센서",
+  "question_en": "The LED toggles whenever the accelerometer (I2C) detects a tap. Read the sketch and draw all jumper wires.",
+  "question_ko": "가속도 센서(I2C)가 탭(톡 치기)을 감지할 때마다 LED가 켜졌다 꺼졌다 한다. 스케치를 읽고 점퍼선을 모두 그려라.",
+  "sketch": [
+    "#include <Wire.h>",
+    "#include <ADXL345.h>",
+    "int led_pin = 3; bool is_on = false;",
+    "ADXL345 adxl;",
+    "void setup() {",
+    "  pinMode(led_pin, OUTPUT);",
+    "  adxl.powerOn();",
+    "  adxl.setTapDetectionOnZ(1);",
+    "  adxl.setInterrupt(",
+    "    ADXL345_INT_SINGLE_TAP_BIT, 1);",
+    "}",
+    "void loop() {",
+    "  byte it = adxl.getInterruptSource();",
+    "  if (adxl.triggered(it,",
+    "        ADXL345_SINGLE_TAP)) {",
+    "    is_on = !is_on;",
+    "    digitalWrite(led_pin, is_on);",
+    "  }",
+    "}"
+  ],
+  "parts": [
+    { "id": "ACC1", "type": "accel", "at": "j6" },
+    { "id": "R1", "type": "resistor", "ohms": 220, "at": ["e14", "f14"] },
+    { "id": "LED1", "type": "led", "at": ["h18", "j20"] }
+  ],
+  "pins": { "20": "SDA", "21": "SCL", "3": "OUTPUT" },
+  "states": [
+    { "name": "탭 1번", "write": { "3": "HIGH" }, "expect": { "LED1": "on" } },
+    { "name": "탭 2번", "write": { "3": "LOW" }, "expect": { "LED1": "off" } }
+  ],
+  "solution": [["GND", "g6"], ["5V", "g7"], ["20", "g8"], ["21", "g9"], ["3", "a14"], ["h14", "g18"], ["g20", "GND.2"]],
+  "explain_ko": "20번 SDA · 21번 SCL"
+}

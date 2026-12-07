@@ -1,0 +1,33 @@
+{
+  "title": "적외선 센서",
+  "question_en": "The output of this infrared obstacle sensor becomes LOW when an object is in front of it. The LED must turn on when an object is detected. Draw all jumper wires.",
+  "question_ko": "이 적외선 장애물 센서는 앞에 물체가 있으면 출력이 LOW가 된다. 물체를 감지하면 LED가 켜져야 한다. 점퍼선을 모두 그려라.",
+  "sketch": [
+    "int irPin = 8;",
+    "int ledPin = 12;",
+    "",
+    "void setup() {",
+    "  pinMode(irPin, INPUT);",
+    "  pinMode(ledPin, OUTPUT);",
+    "}",
+    "",
+    "void loop() {",
+    "  if (digitalRead(irPin) == LOW)",
+    "    digitalWrite(ledPin, HIGH);",
+    "  else",
+    "    digitalWrite(ledPin, LOW);",
+    "}"
+  ],
+  "parts": [
+    { "id": "IR1", "type": "ir", "at": "j6" },
+    { "id": "R1", "type": "resistor", "ohms": 220, "at": ["e14", "f14"] },
+    { "id": "LED1", "type": "led", "at": ["h18", "j20"] }
+  ],
+  "pins": { "8": "INPUT", "12": "OUTPUT" },
+  "states": [
+    { "sense": { "IR1": false }, "read": { "8": "HIGH" }, "write": { "12": "LOW" }, "expect": { "LED1": "off" } },
+    { "sense": { "IR1": true }, "read": { "8": "LOW" }, "write": { "12": "HIGH" }, "expect": { "LED1": "on" } }
+  ],
+  "solution": [["5V", "g6"], ["GND", "g7"], ["8", "g8"], ["12", "a14"], ["h14", "g18"], ["g20", "GND.2"]],
+  "explain_ko": "VCC 5V · GND · OUT 8번 (PIR과 다리 순서 다름)"
+}
