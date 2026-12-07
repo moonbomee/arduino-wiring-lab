@@ -2,7 +2,9 @@
 
 아두이노 메가 2560과 빵판 그림에 점퍼선을 그려 보고, 회로를 풀어 맞는지 채점하는 연습 도구.
 
-이 폴더에서 서버를 켜고 `http://127.0.0.1:8303/?p=<문제 id>`를 연다.
+https://moonbomee.github.io/arduino-wiring-lab/
+
+컴퓨터에서 돌리려면 이 폴더에서 서버를 켜고 `http://127.0.0.1:8303/?p=<문제 id>`를 연다.
 
 ```bash
 python3 -m http.server 8303 --bind 127.0.0.1
@@ -14,7 +16,7 @@ python3 -m http.server 8303 --bind 127.0.0.1
 ## 문제 추가
 
 `problems/<id>.json`을 만들고 `problems/index.json`에 `"<id>"`를 적으면 그 순서대로 이전·다음으로 넘어간다(id는 `장-번호-이름`이고 앞의 둘이 문제 번호 `3-7`로 보인다). 예: `problems/03-7-two-leds.json`을 만들고 목록에 `"03-7-two-leds"` 추가 → `?p=03-7-two-leds`.
-빌드 없이 정적 파일만 있으면 되므로 GitHub Pages처럼 하위 경로에 올려도 같은 방식으로 돌아간다.
+빌드는 없다. `main`에 푸시하면 GitHub Pages에 그대로 올라간다.
 파일에 빠진 값이나 없는 구멍이 있거나, `solution`이 채점을 통과하지 못하면 화면 위에 이유가 나온다.
 
 ```json
