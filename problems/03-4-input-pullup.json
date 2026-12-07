@@ -1,0 +1,28 @@
+{
+  "title": "INPUT_PULLUP",
+  "question_en": "Read the sketch and draw the jumper wires for the push button. The serial monitor must print 0 while the button is pressed and 1 while it is not pressed. No external resistor is given.",
+  "question_ko": "스케치를 읽고 버튼에 필요한 점퍼선을 그려라. 버튼을 누르는 동안에는 시리얼 모니터에 0이, 누르지 않는 동안에는 1이 출력되어야 한다. 외부 저항은 주어지지 않는다.",
+  "sketch": [
+    "int button = 21;",
+    "",
+    "void setup() {",
+    "  Serial.begin(9600);",
+    "  pinMode(button, INPUT_PULLUP);",
+    "}",
+    "",
+    "void loop() {",
+    "  Serial.println(digitalRead(button));",
+    "  delay(1000);",
+    "}"
+  ],
+  "parts": [
+    { "id": "BTN1", "type": "button", "at": ["e20", "f20"] }
+  ],
+  "pins": { "D21": "INPUT_PULLUP" },
+  "states": [
+    { "press": [], "read": { "D21": "HIGH" } },
+    { "press": ["BTN1"], "read": { "D21": "LOW" } }
+  ],
+  "solution": [["D21", "a20"], ["h20", "GND"]],
+  "explain_ko": "내부 풀업: 버튼은 21번과 GND"
+}

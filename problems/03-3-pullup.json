@@ -1,0 +1,29 @@
+{
+  "title": "버튼과 풀업 저항",
+  "question_en": "Connect the push button with an external pull-up resistor. The serial monitor must print 0 while the button is pressed and 1 while it is not pressed. Draw the jumper wires.",
+  "question_ko": "외부 풀업 저항을 써서 버튼을 연결하라. 버튼을 누르는 동안에는 시리얼 모니터에 0이, 누르지 않는 동안에는 1이 출력되어야 한다. 점퍼선을 그려라.",
+  "sketch": [
+    "int button = 16;",
+    "",
+    "void setup() {",
+    "  Serial.begin(9600);",
+    "  pinMode(button, INPUT);",
+    "}",
+    "",
+    "void loop() {",
+    "  Serial.println(digitalRead(button));",
+    "  delay(1000);",
+    "}"
+  ],
+  "parts": [
+    { "id": "BTN1", "type": "button", "at": ["e20", "f20"] },
+    { "id": "R1", "type": "resistor", "ohms": 10000, "at": ["c12", "c16"] }
+  ],
+  "pins": { "D16": "INPUT" },
+  "states": [
+    { "press": [], "read": { "D16": "HIGH" } },
+    { "press": ["BTN1"], "read": { "D16": "LOW" } }
+  ],
+  "solution": [["D16", "a20"], ["b16", "b20"], ["a12", "5V"], ["h20", "GND.4"]],
+  "explain_ko": "풀업: 저항 5V, 버튼 GND"
+}

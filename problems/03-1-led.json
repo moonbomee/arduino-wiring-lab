@@ -1,0 +1,30 @@
+{
+  "title": "LED 깜빡이기",
+  "question_en": "The sketch below blinks one LED. Draw the jumper wires so that the LED turns on when the pin is HIGH and turns off when the pin is LOW. Use the 220 Ω resistor to limit the LED current.",
+  "question_ko": "아래 스케치는 LED 하나를 깜빡인다. 핀이 HIGH이면 LED가 켜지고 LOW이면 꺼지도록 점퍼선을 그려라. LED 전류를 제한하는 데 220Ω 저항을 써라.",
+  "sketch": [
+    "int led = 2;",
+    "",
+    "void setup() {",
+    "  pinMode(led, OUTPUT);",
+    "}",
+    "",
+    "void loop() {",
+    "  digitalWrite(led, HIGH);",
+    "  delay(1000);",
+    "  digitalWrite(led, LOW);",
+    "  delay(1000);",
+    "}"
+  ],
+  "parts": [
+    { "id": "R1", "type": "resistor", "ohms": 220, "at": ["e10", "f10"] },
+    { "id": "LED1", "type": "led", "at": ["h15", "j17"] }
+  ],
+  "pins": { "D2": "OUTPUT" },
+  "states": [
+    { "write": { "D2": "HIGH" }, "expect": { "LED1": "on" } },
+    { "write": { "D2": "LOW" }, "expect": { "LED1": "off" } }
+  ],
+  "solution": [["D2", "a10"], ["h10", "g15"], ["g17", "GND"]],
+  "explain_ko": "2번 → 저항 → LED 긴 다리 → 짧은 다리 → GND"
+}
