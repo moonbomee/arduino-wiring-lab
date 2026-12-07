@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>배선 연습</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <header>
   <nav aria-label="문제 이동">
     <button id="prev" aria-label="이전" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>이전</span></button>
-    <span id="position"></span>
+    <button id="position" aria-haspopup="dialog" title="전체 문제" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span></span></button>
     <button id="next" aria-label="다음" disabled><span>다음</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   </nav>
   <label id="namesBox" hidden><input type="checkbox" id="names">핀 이름</label>
@@ -19,6 +19,14 @@
   <button id="answer" hidden>답 보기</button>
   <button id="grade" class="primary">채점</button>
 </header>
+<dialog id="list" aria-labelledby="listTitle">
+  <div class="top">
+    <h2 id="listTitle">전체 문제</h2>
+    <span id="solvedCount"></span>
+    <button id="listClose">닫기</button>
+  </div>
+  <div id="groups"></div>
+</dialog>
 <div id="fileError" hidden></div>
 <main hidden>
   <section id="task">
@@ -42,6 +50,6 @@
     </div>
   </section>
 </main>
-<script type="module" src="app.js?v=9"></script>
+<script type="module" src="app.js?v=10"></script>
 </body>
 </html>

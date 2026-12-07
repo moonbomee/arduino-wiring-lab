@@ -18,7 +18,7 @@ header { display: flex; align-items: center; gap: 8px; padding: 5px 8px; backgro
 nav { display: flex; align-items: center; gap: 8px; margin-right: auto; }
 nav button { display: inline-flex; align-items: center; gap: 3px; }
 nav svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-#position { min-width: 3.6em; text-align: center; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#position { justify-content: center; gap: 6px; min-width: 6em; font-weight: 600; font-variant-numeric: tabular-nums; }
 header label { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; cursor: pointer; }
 header label input { margin: 0; accent-color: var(--primary); }
 header button { white-space: nowrap; }
@@ -73,6 +73,25 @@ pre { flex: 1 1 0; min-height: 0; margin: 0; padding: 5px 8px; background: var(-
 .wire-hit { fill: none; stroke: transparent; stroke-width: .7; pointer-events: stroke; }
 .wires g.hot .wire { stroke-dasharray: .5 .45; }
 
+/* 전체 문제 화면. 지금 문제는 굵은 테두리와 굵은 글씨, 맞힌 문제는 ○ */
+#list { width: min(860px, calc(100% - 16px)); max-height: calc(100dvh - 16px); padding: 0; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; overscroll-behavior: contain; }
+#list::backdrop { background: rgb(15 23 42 / .5); }
+#list .top { position: sticky; top: 0; display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: var(--surface); border-bottom: 1px solid var(--line); }
+#list h2 { margin: 0; font-size: 16px; }
+#solvedCount { color: var(--soft); font-variant-numeric: tabular-nums; }
+#listClose { margin-left: auto; }
+#groups { padding: 0 12px 12px; }
+#groups h3 { margin: 10px 0 4px; color: var(--primary); font-size: 12.5px; }
+#groups ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+#groups a { display: flex; align-items: center; gap: 8px; height: 100%; min-height: 36px; padding: 4px 9px; border: 1px solid var(--line); border-radius: 4px; color: inherit; text-decoration: none; }
+#groups a:hover { border-color: var(--primary); }
+#groups a[aria-current] { padding: 3px 8px; border: 2px solid var(--primary); font-weight: 700; }
+#groups b { flex: none; min-width: 2.6em; font-variant-numeric: tabular-nums; }
+#groups .title { flex: 1; }
+#groups .mark { flex: none; width: 16px; height: 16px; color: var(--primary); }
+#groups .mark svg { display: block; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 3; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 @media (min-width: 1000px) {
   main { display: grid; grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
   #frame { height: calc(100dvh - 52px); }
@@ -83,16 +102,22 @@ pre { flex: 1 1 0; min-height: 0; margin: 0; padding: 5px 8px; background: var(-
 
 /* 휴대폰: 윗줄은 화살표만 남기고 모자라면 다음 줄로, 채점 뒤에도 위아래로 놓는다 */
 @media (max-width: 500px) {
-  header { flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
-  header button { height: 36px; padding: 0 8px; }
-  header button.primary { padding: 0 12px; }
+  header { flex-wrap: wrap; justify-content: flex-end; gap: 4px; padding: 5px 6px; }
+  header button { height: 36px; padding: 0 6px; }
+  header button.primary { padding: 0 10px; }
   nav { gap: 2px; }
-  nav span:not(#position) { display: none; }
+  nav button:not(#position) span { display: none; }
   nav button { padding: 0 9px; }
   nav svg { width: 16px; height: 16px; }
-  #position { min-width: 3.2em; }
+  #position { gap: 3px; min-width: 0; padding: 0 4px; }
+  #position svg { width: 13px; height: 13px; }
+  #list { width: 100%; max-width: 100%; height: 100%; max-height: 100%; border: 0; border-radius: 0; }
+  #groups a { min-height: 44px; }
   #questionEn { font-size: 14px; }
   pre, #task.split pre { columns: auto; }
   #task.split { display: flex; gap: 6px; }
   #task.split #message { max-height: 60%; }
+}
+@media (max-width: 374px) {
+  #position svg { display: none; }
 }
