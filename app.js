@@ -1,7 +1,8 @@
 import { grade, loadProblem, internalNet, stateName, pinName } from './engine.js?v=4';
 import { WIDTH, HEIGHT, points, drawBase, drawParts, drawWires, wirePath, pointName } from './board.js?v=4';
 import { markSolved } from './progress.js?v=1';
-import { setupList } from './list.js?v=1';
+import { setupList } from './list.js?v=2';
+import { sync } from './sheet.js?v=1';
 
 const $ = id => document.getElementById(id);
 const svg = $('board'), scroll = $('scroll');
@@ -36,6 +37,7 @@ async function init() {
   const at = ids.indexOf(id);
   $('position').querySelector('span').textContent = `${at + 1} / ${ids.length}`;
   $('position').setAttribute('aria-label', `전체 문제, 지금 ${at + 1} / ${ids.length}`);
+  sync(); // 전에 못 보낸 것까지 다시 맞춘다
   setupList({ ids, current: id, numberOf, titleOf: async i => (await getJson(`problems/${i}.json`)).title });
   for (const [button, to] of [['prev', ids[at - 1]], ['next', ids[at + 1]]]) {
     $(button).disabled = !to;
@@ -304,7 +306,7 @@ $('grade').onclick = () => {
   $('draft').innerHTML = '';
   stopDemo();
   const g = grade(problem, wires.map(w => w.ends));
-  if (g.ok) markSolved(problemId);
+  if (g.ok) { markSolved(problemId); sync(); }
   $('answer').hidden = false;
   showResult(g.ok ? 'good' : 'bad', g.ok ? '정답' : '오답', g.errors);
   say();
