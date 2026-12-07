@@ -10,7 +10,7 @@ https://moonbomee.github.io/arduino-wiring-lab/
 python3 -m http.server 8303 --bind 127.0.0.1
 ```
 
-두 곳을 차례로 클릭하면 선, 선을 클릭하면 삭제. Cmd/Ctrl+Z 되돌리기, Esc 취소, 트랙패드를 벌려 확대.
+두 곳을 차례로 클릭하면 선, 선을 클릭하면 삭제. Cmd/Ctrl+Z 되돌리기, Esc 취소, 트랙패드나 두 손가락을 벌려 확대. 휴대폰에서는 선을 두 번 눌러야 지워진다.
 채점해서 오답이면 `힌트`를 누를 때마다 틀린 이유가 하나씩 나온다.
 
 ## 문제 추가

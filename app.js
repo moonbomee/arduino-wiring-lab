@@ -13,6 +13,8 @@ let start = null;      // 선을 시작한 구멍
 let showAnswer = false;
 let names = false;     // 칩 다리 이름 보기
 let demo = null;       // 정답일 때 상태를 차례로 보여 준다 { at, timer }
+let armed = -1;        // 손가락으로 한 번 눌러 고른 선. 다시 누르면 지운다
+const touch = matchMedia('(pointer: coarse)').matches;
 
 const getJson = async path => {
   const r = await fetch(path, { cache: 'no-store' });
@@ -66,7 +68,7 @@ function draw() {
 
 // 보드 위에 잠깐 띄우는 한마디. 할 말이 없으면 숨긴다
 function say(text) {
-  const message = text || (start ? `${pointName(start, problem.parts, names)}에서 · Esc 취소` : '');
+  const message = text || (start ? `${pointName(start, problem.parts, names)}에서 · ${touch ? '다시 누르면' : 'Esc'} 취소` : '');
   $('status').textContent = message;
   $('status').hidden = !message;
 }
@@ -79,6 +81,7 @@ function change(next) {
 }
 function changed() {
   start = null;
+  armed = -1;
   stopDemo();
   $('result').classList.add('stale'); // 고친 뒤에는 흐리게
   $('draft').innerHTML = '';
@@ -170,6 +173,13 @@ svg.addEventListener('pointerup', e => {
   if (showAnswer) return;
   if (moved && !from) return;                  // 화면 끌기
   if (fresh && point === start) return hover(e); // 첫 클릭
+  // 손가락은 잘못 닿기 쉬워서 선은 두 번 눌러야 지워진다
+  if (wire >= 0 && e.pointerType !== 'mouse' && armed !== wire) {
+    armed = wire;
+    say('다시 누르면 삭제');
+    return hover(e);
+  }
+  if (armed >= 0) { armed = -1; say(); }
   if (wire >= 0) change(wires.filter((_, i) => i !== wire));
   else if (point) clickPoint(point);
   hover(e);
@@ -193,6 +203,22 @@ scroll.addEventListener('wheel', e => {
   e.preventDefault();
   setZoom(zoom * Math.exp(-e.deltaY * 0.01), e);
 }, { passive: false });
+
+// 두 손가락 벌리기. 한 손가락으로 미는 것은 브라우저의 스크롤에 맡긴다
+let pinch = null; // { gap, zoom }
+const gap = ([a, b]) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+scroll.addEventListener('touchstart', e => {
+  if (e.touches.length !== 2) return;
+  press = null; // 확대하려던 손가락은 선을 긋지 않는다
+  pinch = { gap: gap(e.touches), zoom };
+}, { passive: true });
+scroll.addEventListener('touchmove', e => {
+  if (!pinch || e.touches.length !== 2) return;
+  e.preventDefault();
+  const [a, b] = e.touches;
+  setZoom(pinch.zoom * gap(e.touches) / pinch.gap, { clientX: (a.clientX + b.clientX) / 2, clientY: (a.clientY + b.clientY) / 2 });
+}, { passive: false });
+scroll.addEventListener('touchend', e => { if (e.touches.length < 2) pinch = null; });
 
 // ---- 채점과 동작 보기
 const node = (tag, props) => Object.assign(document.createElement(tag), props);
