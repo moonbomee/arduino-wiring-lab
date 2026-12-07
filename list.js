@@ -1,5 +1,6 @@
 // 전체 문제 화면: 장별로 번호와 제목, 지금 문제와 맞힌 문제 표시
 import { solved } from './progress.js?v=1';
+import { sheetStatus } from './sheet.js?v=1';
 
 const $ = id => document.getElementById(id);
 const MARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg><span class="sr">맞힘</span>';
@@ -30,11 +31,20 @@ export function setupList({ ids, current, numberOf, titleOf }) {
     groups.get(chapter).append(item);
   }
 
+  // 시트가 켜져 있을 때만 알린다
+  const note = async () => {
+    const { on, number } = await sheetStatus();
+    $('sheetNote').hidden = !on;
+    $('sheetNote').textContent = (number ? `컴퓨터 ${number} · ` : '') + '맞힌 문제는 구글 시트에 기록됩니다';
+  };
+  addEventListener('sheet-number', note);
+
   $('position').disabled = false;
   $('position').onclick = () => {
     const done = solved();
     for (const [id, link] of links) link.querySelector('.mark').innerHTML = done.has(id) ? MARK : '';
     $('solvedCount').textContent = `맞힌 문제 ${ids.filter(id => done.has(id)).length} / ${ids.length}`;
+    note();
     dialog.showModal();
     (links.get(current) || links.values().next().value).focus();
     if (titled) return;
