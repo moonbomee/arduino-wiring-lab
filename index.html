@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>배선 연습</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <header>
@@ -22,11 +22,18 @@
 <dialog id="list" aria-labelledby="listTitle">
   <div class="top">
     <h2 id="listTitle">전체 문제</h2>
-    <span id="solvedCount"></span>
+    <span id="score"></span>
     <button id="listClose">닫기</button>
+    <a id="toSolve" hidden></a>
   </div>
-  <p id="sheetNote" hidden></p>
+  <p id="sheetNote" hidden>맞힌 문제는 내 코드와 함께 구글 시트에 기록됩니다</p>
   <div id="groups"></div>
+  <form id="codeForm" hidden>
+    <span>내 코드 <b id="myCode"></b></span>
+    <label>다른 기기 코드 <input id="codeInput" required maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+    <button>이어 하기</button>
+    <span id="codeStatus" role="status"></span>
+  </form>
 </dialog>
 <div id="fileError" hidden></div>
 <main hidden>
@@ -51,6 +58,6 @@
     </div>
   </section>
 </main>
-<script type="module" src="app.js?v=11"></script>
+<script type="module" src="app.js?v=12"></script>
 </body>
 </html>

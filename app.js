@@ -1,8 +1,8 @@
 import { grade, loadProblem, internalNet, stateName, pinName } from './engine.js?v=4';
 import { WIDTH, HEIGHT, points, drawBase, drawParts, drawWires, wirePath, pointName } from './board.js?v=4';
-import { markSolved } from './progress.js?v=1';
-import { setupList } from './list.js?v=2';
-import { sync } from './sheet.js?v=1';
+import { addSolved, nextToSolve } from './progress.js?v=2';
+import { setupList } from './list.js?v=3';
+import { startSheet, sync } from './sheet.js?v=2';
 
 const $ = id => document.getElementById(id);
 const svg = $('board'), scroll = $('scroll');
@@ -33,11 +33,11 @@ const numberOf = id => id.split('-').slice(0, 2).map(Number).join('-');
 // ---- 문제 목록은 problems/index.json에 적힌 순서. 폴더 목록이 없는 정적 호스팅에서도 읽힌다
 async function init() {
   const ids = await getJson('problems/index.json');
-  const id = new URLSearchParams(location.search).get('p') || ids[0];
+  const id = new URLSearchParams(location.search).get('p') || nextToSolve(ids) || ids[0];
   const at = ids.indexOf(id);
   $('position').querySelector('span').textContent = `${at + 1} / ${ids.length}`;
   $('position').setAttribute('aria-label', `전체 문제, 지금 ${at + 1} / ${ids.length}`);
-  sync(); // 전에 못 보낸 것까지 다시 맞춘다
+  startSheet(ids); // 전에 못 보낸 것까지 맞춘다. 화면은 기다리지 않는다
   setupList({ ids, current: id, numberOf, titleOf: async i => (await getJson(`problems/${i}.json`)).title });
   for (const [button, to] of [['prev', ids[at - 1]], ['next', ids[at + 1]]]) {
     $(button).disabled = !to;
@@ -306,7 +306,7 @@ $('grade').onclick = () => {
   $('draft').innerHTML = '';
   stopDemo();
   const g = grade(problem, wires.map(w => w.ends));
-  if (g.ok) { markSolved(problemId); sync(); }
+  if (g.ok) sync({ now: addSolved([problemId]) });
   $('answer').hidden = false;
   showResult(g.ok ? 'good' : 'bad', g.ok ? '정답' : '오답', g.errors);
   say();
