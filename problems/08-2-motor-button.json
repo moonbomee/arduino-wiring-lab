@@ -1,0 +1,38 @@
+{
+  "title": "버튼으로 DC 모터 돌리기",
+  "question_en": "The DC motor must rotate only while the button is pressed. Read the sketch and draw all jumper wires for the motor driver chip, the motor and the button.",
+  "question_ko": "버튼을 누르는 동안에만 DC 모터가 돌아야 한다. 스케치를 읽고 모터 드라이버 칩, 모터, 버튼의 점퍼선을 모두 그려라.",
+  "sketch": [
+    "int button_pin = 14;",
+    "int PWM_PIN = 9;",
+    "int IN1_PIN = 39;",
+    "int IN2_PIN = 38;",
+    "void setup() {",
+    "  pinMode(button_pin, INPUT);",
+    "  pinMode(PWM_PIN, OUTPUT);",
+    "  pinMode(IN1_PIN, OUTPUT);",
+    "  pinMode(IN2_PIN, OUTPUT);",
+    "  digitalWrite(IN1_PIN, HIGH);",
+    "  digitalWrite(IN2_PIN, LOW);",
+    "}",
+    "void loop() {",
+    "  if (digitalRead(button_pin) == HIGH)",
+    "    analogWrite(PWM_PIN, 255);",
+    "  else",
+    "    analogWrite(PWM_PIN, 0);",
+    "}"
+  ],
+  "parts": [
+    { "id": "U1", "type": "driver", "at": "e8" },
+    { "id": "M1", "type": "motor", "at": "j20" },
+    { "id": "R1", "type": "resistor", "ohms": 10000, "at": ["c18", "c22"] },
+    { "id": "BTN1", "type": "button", "at": ["e26", "f26"] }
+  ],
+  "pins": { "14": "INPUT", "9": "OUTPUT", "39": "OUTPUT", "38": "OUTPUT" },
+  "states": [
+    { "press": [], "read": { "14": "LOW" }, "write": { "9": 0, "39": "HIGH", "38": "LOW" }, "expect": { "M1": 0 } },
+    { "press": ["BTN1"], "read": { "14": "HIGH" }, "write": { "9": 255, "39": "HIGH", "38": "LOW" }, "expect": { "M1": 255 } }
+  ],
+  "solution": [["9", "a8"], ["39", "a9"], ["a10", "g20"], ["GND", "a11"], ["a13", "g22"], ["38", "a14"], ["5V", "a15"], ["5V.2", "j8"], ["14", "a26"], ["b22", "b26"], ["a18", "GND.2"], ["h26", "5V.3"]],
+  "explain_ko": "PWM 9 → EN1, 39 → IN1, 38 → IN2 · 버튼 풀다운"
+}

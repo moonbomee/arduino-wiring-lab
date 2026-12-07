@@ -1,0 +1,39 @@
+{
+  "title": "가변저항으로 DC 모터 제어",
+  "question_en": "The speed and direction of the DC motor are controlled by the potentiometer through the motor driver chip. Read the sketch and draw all jumper wires.",
+  "question_ko": "모터 드라이버 칩을 통해 가변저항으로 DC 모터의 속도와 방향을 제어한다. 스케치를 읽고 점퍼선을 모두 그려라.",
+  "sketch": [
+    "int Enable1 = 38, PWM1 = 9, DIR1 = 39;",
+    "void setup() {",
+    "  pinMode(Enable1, OUTPUT);",
+    "  pinMode(PWM1, OUTPUT);",
+    "  pinMode(DIR1, OUTPUT);",
+    "  digitalWrite(Enable1, HIGH);",
+    "}",
+    "void loop() {",
+    "  int reading = analogRead(A0);",
+    "  int speed = map(reading,",
+    "      0, 1023, -255, 255);",
+    "  if (speed > 0) {",
+    "    digitalWrite(DIR1, HIGH);",
+    "    analogWrite(PWM1, 255 - speed);",
+    "  } else {",
+    "    digitalWrite(DIR1, LOW);",
+    "    analogWrite(PWM1, abs(speed));",
+    "  }",
+    "}"
+  ],
+  "parts": [
+    { "id": "U1", "type": "driver", "at": "e8" },
+    { "id": "M1", "type": "motor", "at": "j20" },
+    { "id": "VR1", "type": "pot", "ohms": 10000, "at": "j26" }
+  ],
+  "pins": { "38": "OUTPUT", "9": "OUTPUT", "39": "OUTPUT", "A0": "INPUT" },
+  "states": [
+    { "turn": { "VR1": 0 }, "read": { "A0": 0 }, "write": { "38": "HIGH", "9": 255, "39": "LOW" }, "expect": { "M1": -255 } },
+    { "turn": { "VR1": 0.5 }, "read": { "A0": 511 }, "write": { "38": "HIGH", "9": 0, "39": "LOW" }, "expect": { "M1": 0 } },
+    { "turn": { "VR1": 1 }, "read": { "A0": 1023 }, "write": { "38": "HIGH", "9": 0, "39": "HIGH" }, "expect": { "M1": 255 } }
+  ],
+  "solution": [["38", "a8"], ["9", "a9"], ["a10", "g20"], ["GND", "a11"], ["a13", "g22"], ["39", "a14"], ["5V", "a15"], ["5V.2", "j8"], ["GND.2", "g26"], ["A0", "g27"], ["5V.3", "g28"]],
+  "explain_ko": "EN1(1) 38 · IN1(2) 9 · IN2(7) 39 · OUT(3·6) 모터 · GND(4·5) · VCC(8·16) 5V"
+}
