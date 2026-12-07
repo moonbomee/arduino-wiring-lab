@@ -21,19 +21,23 @@ const getJson = async path => {
 };
 const fail = text => { $('fileError').textContent = text; $('fileError').hidden = false; };
 
+// id 앞의 장-번호: 03-1-led → 3-1
+const numberOf = id => id.split('-').slice(0, 2).map(Number).join('-');
+
 // ---- 문제 목록은 problems/index.json에 적힌 순서. 폴더 목록이 없는 정적 호스팅에서도 읽힌다
 async function init() {
   const ids = await getJson('problems/index.json');
   const id = new URLSearchParams(location.search).get('p') || ids[0];
   const titles = await Promise.all(ids.map(i => getJson(`problems/${i}.json`).then(p => p.title, () => '(파일 오류)')));
-  $('list').append(...ids.map((i, n) => new Option(`${i.split('-')[0]}장  ${titles[n]}`, i, false, i === id)));
+  $('list').append(...ids.map((i, n) => new Option(`${numberOf(i)}  ${titles[n]}`, i, false, i === id)));
   $('list').onchange = e => { location.search = '?p=' + encodeURIComponent(e.target.value); };
 
   if (!/^[\w-]+$/.test(id)) throw new Error('문제 id에는 영문, 숫자, -, _만 쓸 수 있어요');
   const loaded = loadProblem(await getJson(`problems/${id}.json`), p => points.has(p));
   if (loaded.errors.length) return fail(`problems/${id}.json을 고쳐야 해요\n- ${loaded.errors.join('\n- ')}`);
   problem = loaded.problem;
-  document.title = problem.title;
+  document.title = `${numberOf(id)} ${problem.title}`;
+  $('number').textContent = numberOf(id);
   $('questionEn').textContent = problem.question_en;
   $('questionKo').textContent = problem.question_ko;
   $('sketch').textContent = problem.sketch;
@@ -264,7 +268,6 @@ $('grade').onclick = () => {
   $('draft').innerHTML = '';
   stopDemo();
   const g = grade(problem, wires.map(w => w.ends));
-  $('questionKo').hidden = false;
   $('answer').hidden = false;
   showResult(g.ok ? 'good' : 'bad', g.ok ? '정답' : '오답', g.errors);
   say();
