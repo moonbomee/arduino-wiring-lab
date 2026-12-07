@@ -1,0 +1,19 @@
+[
+  "03-1-led",
+  "03-2-pulldown",
+  "03-3-pullup",
+  "03-4-input-pullup",
+  "03-5-button-off",
+  "03-6-button-off",
+  "04-1-pot-led",
+  "06-1-speaker",
+  "06-2-pot-speaker",
+  "07-1-pot-7seg",
+  "07-2-pot-7seg",
+  "08-1-motor-pot",
+  "08-2-motor-button",
+  "10-1-pir",
+  "10-2-ir",
+  "10-3-ultrasonic",
+  "10-4-accel"
+]

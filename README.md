@@ -13,7 +13,8 @@ python3 -m http.server 8303 --bind 127.0.0.1
 
 ## 문제 추가
 
-`problems/<id>.json`을 만들면 목록에 바로 나온다(id 순서로 정렬, 첫 `-` 앞이 장 번호). 예: `problems/03-7-two-leds.json` → `?p=03-7-two-leds`.
+`problems/<id>.json`을 만들고 `problems/index.json`에 `"<id>"`를 적으면 목록에 나온다(적은 순서대로, 첫 `-` 앞이 장 번호). 예: `problems/03-7-two-leds.json`을 만들고 목록에 `"03-7-two-leds"` 추가 → `?p=03-7-two-leds`.
+빌드 없이 정적 파일만 있으면 되므로 GitHub Pages처럼 하위 경로에 올려도 같은 방식으로 돌아간다.
 파일에 빠진 값이나 없는 구멍이 있거나, `solution`이 채점을 통과하지 못하면 화면 위에 이유가 나온다.
 
 ```json

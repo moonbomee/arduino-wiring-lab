@@ -21,15 +21,9 @@ const getJson = async path => {
 };
 const fail = text => { $('fileError').textContent = text; $('fileError').hidden = false; };
 
-// ---- 문제 목록은 서버의 problems/ 폴더 목록에서 읽는다
-async function loadList() {
-  const html = await (await fetch('problems/', { cache: 'no-store' })).text();
-  const links = [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('a')].map(a => decodeURIComponent(a.getAttribute('href')));
-  return links.filter(h => h.endsWith('.json')).map(h => h.slice(0, -5)).sort();
-}
-
+// ---- 문제 목록은 problems/index.json에 적힌 순서. 폴더 목록이 없는 정적 호스팅에서도 읽힌다
 async function init() {
-  const ids = await loadList();
+  const ids = await getJson('problems/index.json');
   const id = new URLSearchParams(location.search).get('p') || ids[0];
   const titles = await Promise.all(ids.map(i => getJson(`problems/${i}.json`).then(p => p.title, () => '(파일 오류)')));
   $('list').append(...ids.map((i, n) => new Option(`${i.split('-')[0]}장  ${titles[n]}`, i, false, i === id)));
