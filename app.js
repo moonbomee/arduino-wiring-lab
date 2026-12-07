@@ -213,9 +213,7 @@ function showResult(kind, title, errors) {
   head.append(title);
   box.replaceChildren(head);
   if (errors.length) {
-    const ul = node('ul');
-    ul.append(...errors.map(e => node('li', { textContent: e.text })));
-    box.append(ul);
+    box.append(...hints(errors));
   } else {
     startDemo(box);
     if (problem.explain_ko) box.append(node('p', { className: 'note', textContent: problem.explain_ko }));
@@ -223,6 +221,18 @@ function showResult(kind, title, errors) {
   box.hidden = false;
   $('task').classList.add('split');
   $('message').scrollTop = 0;
+}
+
+// 틀린 이유는 바로 보여 주지 않고, 누를 때마다 하나씩
+function hints(errors) {
+  const list = node('ul');
+  const more = node('button', { textContent: '힌트' });
+  more.onclick = () => {
+    list.append(node('li', { textContent: errors[list.children.length].text }));
+    more.textContent = '다음 힌트';
+    more.hidden = list.children.length === errors.length;
+  };
+  return [list, more];
 }
 
 function hideResult() {
