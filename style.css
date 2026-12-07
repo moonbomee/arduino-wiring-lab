@@ -80,3 +80,19 @@ pre { flex: 1 1 0; min-height: 0; margin: 0; padding: 5px 8px; background: var(-
   #task.split #message { max-height: 55%; }
   pre, #task.split pre { columns: auto; font-size: 11.5px; }
 }
+
+/* 휴대폰: 윗줄은 화살표만 남기고 모자라면 다음 줄로, 채점 뒤에도 위아래로 놓는다 */
+@media (max-width: 500px) {
+  header { flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+  header button { height: 36px; padding: 0 8px; }
+  header button.primary { padding: 0 12px; }
+  nav { gap: 2px; }
+  nav span:not(#position) { display: none; }
+  nav button { padding: 0 9px; }
+  nav svg { width: 16px; height: 16px; }
+  #position { min-width: 3.2em; }
+  #questionEn { font-size: 14px; }
+  pre, #task.split pre { columns: auto; }
+  #task.split { display: flex; gap: 6px; }
+  #task.split #message { max-height: 60%; }
+}
