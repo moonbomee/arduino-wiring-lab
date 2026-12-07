@@ -1,0 +1,68 @@
+:root {
+  color-scheme: light;
+  --ink: #0f172a; --soft: #475569; --line: #d8dee6; --paper: #f8fafc; --surface: #fff;
+  --primary: #1e3a5f; --bad: #b91c1c;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: var(--paper); color: var(--ink); font: 13.5px/1.45 -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; word-break: keep-all; }
+
+button, select { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; height: 30px; padding: 0 10px; cursor: pointer; transition: border-color .15s, background-color .15s; }
+button:hover:enabled, select:hover { border-color: var(--primary); }
+button:disabled { color: #94a3b8; cursor: default; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+button.primary { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; padding: 0 18px; }
+button.primary:disabled { opacity: .4; }
+
+header { display: flex; align-items: center; gap: 8px; padding: 5px 8px; background: var(--surface); border-bottom: 1px solid var(--line); }
+header select { flex: 1; min-width: 0; font-weight: 600; }
+header label { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; cursor: pointer; }
+header label input { margin: 0; accent-color: var(--primary); }
+header button { white-space: nowrap; }
+#fileError { margin: 8px; padding: 8px 0 8px 12px; border-left: 3px solid var(--bad); color: var(--bad); white-space: pre-line; }
+
+/* 좁은 화면: 보드 높이는 고정이고, 위 칸(문제·결과·스케치)이 남는 높이를 나눠 쓴다. 그래서 보드가 밀리지 않는다 */
+main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 6px 8px 4px; }
+#task { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+#work { flex: none; }
+#message { flex: 0 1 auto; min-height: 0; max-height: 65%; overflow: auto; }
+#question p { margin: 0 0 3px; }
+#questionKo { color: var(--soft); }
+pre { flex: 1 1 0; min-height: 0; margin: 0; padding: 5px 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; font: 11.5px/1.28 Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; overflow: auto; columns: 2; column-fill: auto; column-gap: 16px; column-rule: 1px solid var(--line); }
+
+/* 채점한 뒤: 왼쪽에 결과와 문제, 오른쪽에 스케치 */
+#task.split { display: grid; grid-template-columns: minmax(0, 12fr) minmax(0, 13fr); grid-template-rows: minmax(0, 1fr); gap: 10px; }
+#task.split #message { max-height: none; font-size: 12.5px; line-height: 1.32; }
+#task.split pre { columns: auto; padding: 3px 7px; font-size: 11px; line-height: 1.18; }
+
+#result { margin-bottom: 5px; padding-bottom: 5px; border-bottom: 1px solid var(--line); }
+#result.stale { opacity: .45; }
+#result strong { display: flex; align-items: center; gap: 6px; font-size: 20px; line-height: 1.15; }
+#result strong svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+#result.good strong { color: var(--primary); }
+#result.bad strong { color: var(--bad); }
+#result ul { margin: 4px 0 0; padding: 0; list-style: none; }
+#result li { padding: 1px 0; font-weight: 600; }
+#result p { margin: 3px 0 0; }
+#result .note { color: var(--soft); }
+#demoText { min-height: 2.65em; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+#frame { position: relative; height: min(calc((100vw - 18px) * .845), calc(100dvh - 318px)); min-height: 300px; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+#scroll { position: absolute; inset: 0; overflow: auto; }
+#board { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; cursor: default; }
+#board.pick { cursor: pointer; }
+#tip, #status { position: absolute; pointer-events: none; background: var(--ink); color: #fff; font-size: 12.5px; padding: 2px 8px; border-radius: 3px; white-space: nowrap; z-index: 1; }
+#status { left: 4px; top: 4px; }
+
+#board text { font-family: -apple-system, "Apple SD Gothic Neo", sans-serif; pointer-events: none; }
+.wire { fill: none; stroke-linecap: round; }
+.wire-hit { fill: none; stroke: transparent; stroke-width: .7; pointer-events: stroke; }
+.wires g.hot .wire { stroke-dasharray: .5 .45; }
+
+@media (min-width: 1000px) {
+  main { display: grid; grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  #frame { height: calc(100dvh - 52px); }
+  #task.split { display: flex; gap: 6px; }
+  #task.split #message { max-height: 55%; }
+  pre, #task.split pre { columns: auto; font-size: 11.5px; }
+}
