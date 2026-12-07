@@ -18,16 +18,17 @@ export const PARTS = {
   motor: { legs: ['한쪽', '반대쪽'], step: 2 },
   // 아래 둘은 홈을 건너 꽂는 부품: 왼쪽 열을 내려갔다가 오른쪽 열을 올라오는 순서가 다리 번호다
   driver: { legs: ['EN1', 'IN1', 'OUT1', 'GND', 'GND', 'OUT2', 'IN2', 'VCC2', 'EN2', 'IN3', 'OUT3', 'GND', 'GND', 'OUT4', 'IN4', 'VCC1'], across: 'f' },
-  seg7: { legs: ['e', 'd', 'COM', 'c', 'dp', 'b', 'a', 'COM', 'f', 'g'], across: 'h' },
+  // 4자리 7세그먼트 12다리. 자리 선택이 아닌 8개에는 직렬 저항(ohms)이 달려 있다
+  seg4: { legs: ['e', 'd', 'dp', 'c', 'g', '자리4', 'b', '자리3', '자리2', 'f', 'a', '자리1'], across: 'i' },
   // 센서 모듈: 다리 순서는 문제 파일의 legs로 바꿀 수 있다. need는 전원 다리의 최저 전압
   pir: { legs: ['VCC', 'OUT', 'GND'], step: 1, need: { VCC: 4.5 } },
   ir: { legs: ['VCC', 'GND', 'OUT'], step: 1, need: { VCC: 3.2 } },
   ultrasonic: { legs: ['VCC', 'TRIG', 'ECHO', 'GND'], step: 1, need: { VCC: 4.5 } },
-  accel: { legs: ['GND', 'VCC', 'SDA', 'SCL'], step: 1, need: { VCC: 3.2 } },
+  accel: { legs: ['GND', 'VCC', 'CS', 'INT1', 'INT2', 'SDO', 'SDA', 'SCL'], step: 1, need: { VCC: 3.2 } },
 };
 PARTS.driver.need = { VCC1: 4.5, VCC2: 4.5 };
-const DIGITS = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', '': '' };
-export const segmentsOf = (part, value) => part.digits?.[value] ?? DIGITS[value];
+// 수업 코드의 patterns와 같은 숫자 모양
+export const DIGITS = { ' ': '', 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abcf', 8: 'abcdefg', 9: 'abcfg' };
 
 export const isButton = p => p.type === 'button' || p.type === 'button4';
 const buttonSides = p => p.type === 'button4' ? [p.at[0], p.at[2]] : p.at;
@@ -59,7 +60,7 @@ export function pinName(id) {
 }
 
 export function legName(part, i) {
-  if (part.type === 'driver' || part.type === 'seg7') return `${i + 1}번 다리 ${part.legs[i]}`;
+  if (part.type === 'driver' || part.type === 'seg4') return `${i + 1}번 다리 ${part.legs[i]}`;
   return `${part.legs[i]} 다리`;
 }
 
@@ -76,10 +77,9 @@ function makeNets(parts, wires, press) {
   for (const p of parts) {
     if (p.type === 'button4') { join(p.at[0], p.at[1]); join(p.at[2], p.at[3]); }
     if (isButton(p) && press.includes(p.id)) join(...buttonSides(p));
-    // 칩 안에서 이어진 같은 이름의 다리
-    const inside = { driver: 'GND', seg7: 'COM' }[p.type];
-    if (inside) {
-      const same = p.at.filter((_, i) => p.legs[i] === inside);
+    // 칩 안에서 이어진 GND 다리
+    if (p.type === 'driver') {
+      const same = p.at.filter((_, i) => p.legs[i] === 'GND');
       same.forEach(h => join(same[0], h));
     }
   }
@@ -154,14 +154,6 @@ function solve(problem, root, s, levels, leak, opt) {
     if (p.type === 'led') {
       const [a, k] = p.id === opt.flipped ? [p.at[1], p.at[0]] : p.at;
       diodes.push({ id: p.id, a: root(a), k: root(k), on: false });
-    }
-    if (p.type === 'seg7') {
-      const com = root(hole(p, 'COM'));
-      p.legs.forEach((leg, i) => {
-        if (leg === 'COM') return;
-        const seg = root(p.at[i]);
-        diodes.push({ id: `${p.id}.${leg}`, a: p.common === 'anode' ? com : seg, k: p.common === 'anode' ? seg : com, on: false });
-      });
     }
   }
   const size = Object.keys(index).length;
@@ -338,7 +330,7 @@ function gradeOne(problem, wires, mirror) {
   const c = { problem, wires, runs, rest, add, opt, plan: makeNets(problem.parts, problem.solution, []) };
 
   for (const p of ofType(problem, 'led')) checkLed(c, p);
-  for (const p of ofType(problem, 'seg7')) checkSeg7(c, p);
+  for (const p of ofType(problem, 'seg4')) checkSeg4(c, p);
   for (const p of ofType(problem, 'speaker')) checkSpeaker(c, p);
   for (const p of ofType(problem, 'motor')) checkMotor(c, p);
   if (!errors.some(e => ['no-resistor', 'motor-direct'].includes(e.kind))) checkPinLoad(c, errors);
@@ -439,37 +431,19 @@ function checkLed({ problem, wires, runs, add, opt }, led) {
   add('led-wrong', `${stateName(problem, s)}: ${name} ${isOn(s.expect[name]) ? '안 켜짐' : '안 꺼짐'}`);
 }
 
-function checkSeg7({ problem, runs, rest, add }, p) {
-  const segs = [...'abcdefg'];
-  const anode = p.common === 'anode';
-  const rail = anode ? '5V' : 'GND', kind = anode ? '공통 양극' : '공통 음극';
-  if (runs.some(r => segs.some(x => r.amps[`${p.id}.${x}`] > LED_BURN))) {
-    add('no-resistor', `${p.id} 저항 없음`);
-  }
-  const judged = runs.filter(r => p.id in r.s.expect);
-  const lit = (r, x) => r.amps[`${p.id}.${x}`] >= LED_ON;
-  const want = (r, x) => segmentsOf(p, r.s.expect[p.id]).includes(x);
-  const wrong = judged.filter(r => segs.some(x => lit(r, x) !== want(r, x)));
-  if (!wrong.length) return;
-
-  const com = reach(problem, rest, hole(p, 'COM'));
-  if (!com.has(rail) || com.has(anode ? 'GND' : '5V')) return add('common', `${p.id} COM은 ${rail} (${kind})`);
-
-  const outs = Object.keys(problem.pins).filter(x => problem.pins[x] === 'OUTPUT');
+// 다리마다 코드의 핀이 하나로 정해져 있어, 예시 정답의 핀과 하나씩 맞춰 본다
+function checkSeg4({ problem, rest, add, plan }, p) {
   const open = [];
-  let mixed = 0;
-  for (const x of segs) {
-    const pin = outs.find(o => judged.every(r => (duty(r.s.write[o]) > 0) !== anode === want(r, x)));
-    const got = onlyPins(reach(problem, rest, hole(p, x)));
-    if (!got.length) open.push(x);
-    else if (pin && !got.includes(pin) && mixed++ < 2) add('wrong-pin', wrongPin(`${p.id} ${x}`, got[0], pin));
-  }
-  if (mixed > 2) add('wrong-pin', `틀린 칸 ${mixed - 2}개 더`);
+  let wrong = 0;
+  p.legs.forEach((leg, i) => {
+    const pin = Object.keys(problem.pins).find(x => plan(x) === plan(p.at[i]));
+    const got = [...reach(problem, rest, p.at[i])];
+    if (got.length === 1 && got[0] === pin) return;
+    if (!got.length) open.push(leg);
+    else if (wrong++ < 2) add('wrong-pin', wrongPin(`${p.id} ${leg}`, got.find(x => x !== pin), pin));
+  });
+  if (wrong > 2) add('wrong-pin', `틀린 다리 ${wrong - 2}개 더`);
   if (open.length) add('leg-open', `${p.id} ${open.join(', ')} 연결 없음`);
-  if (!mixed && !open.length) {
-    const r = wrong[0], weak = segs.some(x => want(r, x) && r.amps[`${p.id}.${x}`] > 1e-5 && !lit(r, x));
-    add(weak ? 'dim' : 'segment', weak ? `${p.id} 저항 너무 큼` : `${stateName(problem, r.s)}: ${p.id} ${r.s.expect[p.id]} 안 나옴`);
-  }
 }
 
 function checkSpeaker({ problem, runs, rest, add }, p) {
@@ -677,8 +651,7 @@ export function loadProblem(raw, validPoint) {
     if (!x.id || ids.has(x.id)) errors.push(`부품 id가 없거나 겹쳐요: ${x.id}`);
     ids.add(x.id);
     if (x.at.length !== x.legs.length) errors.push(`${x.id}: at에 구멍 ${x.legs.length}개가 필요해요`);
-    if (['resistor', 'pot'].includes(x.type) && !(x.ohms > 0)) errors.push(`${x.id}: ohms가 필요해요`);
-    if (x.type === 'seg7' && !['anode', 'cathode'].includes(x.common)) errors.push(`${x.id}: common은 anode나 cathode여야 해요`);
+    if (['resistor', 'pot', 'seg4'].includes(x.type) && !(x.ohms > 0)) errors.push(`${x.id}: ohms가 필요해요`);
     const lack = PARTS[x.type].need ? ['GND', ...Object.keys(PARTS[x.type].need)].filter(leg => !x.legs.includes(leg)) : [];
     if (lack.length) errors.push(`${x.id}: legs에 ${lack.join(', ')}가 필요해요`);
     x.at.forEach(h => use(h, x.id));
@@ -691,7 +664,7 @@ export function loadProblem(raw, validPoint) {
   const within = (v, max) => typeof v === 'number' && v >= 0 && v <= max;
   const expectOk = {
     led: v => ['on', 'off'].includes(v) || within(v, 255),
-    seg7: (v, x) => segmentsOf(x, v) !== undefined,
+    seg4: v => typeof v === 'string' && v.length === 4 && [...v].every(c => c in DIGITS),
     speaker: v => ['sound', 'silent'].includes(v),
     motor: v => within(Math.abs(v), 255),
   };
@@ -705,7 +678,7 @@ export function loadProblem(raw, validPoint) {
     for (const [id, v] of Object.entries(s.expect)) {
       const x = p.parts.find(x => x.id === id);
       if (!expectOk[x?.type]) errors.push(`${at}: expect에 쓸 수 없는 부품 "${id}"`);
-      else if (!expectOk[x.type](v, x)) errors.push(`${at}: expect ${id}의 값 "${v}"`);
+      else if (!expectOk[x.type](v)) errors.push(`${at}: expect ${id}의 값 "${v}"`);
     }
     for (const [pin, mode] of Object.entries(p.pins)) {
       if (mode === 'SDA' || mode === 'SCL') continue;

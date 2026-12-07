@@ -1,5 +1,5 @@
 // 보드와 부품 그리기. 좌표 1 = 구멍 간격 한 칸
-import { ROWS, internalNet, pinName, legName, segmentsOf } from './engine.js?v=3';
+import { ROWS, internalNet, pinName, legName, DIGITS } from './engine.js?v=4';
 
 export const WIDTH = 42.2, HEIGHT = 35.6;
 export const points = new Map(); // id -> { id, x, y }
@@ -90,9 +90,10 @@ export function drawBase() {
 }
 
 // 칩 다리 이름은 외워야 하는 것이라 "핀 이름"을 켰을 때만 알려 준다
-const secret = p => p.type === 'driver' || p.type === 'seg7';
-// 선보다 위에 그리는 부품: 글자, 숫자, LED 다리 길이가 선에 가리면 안 된다
-const onTop = p => secret(p) || p.type === 'led';
+const secret = p => p.type === 'driver' || p.type === 'seg4';
+// 선보다 위에 그리는 부품: 칩 글자와 LED 다리 길이가 선에 가리면 안 된다
+// 4자리 7세그먼트는 넓어서 아래에 그려야 선을 따라갈 수 있다
+const onTop = p => p.type === 'driver' || p.type === 'led';
 
 export function pointName(id, parts, names) {
   const part = parts.find(p => p.at.includes(id));
@@ -109,6 +110,13 @@ export function pointName(id, parts, names) {
 const BANDS = ['#111', '#7a4420', '#d0342c', '#ef7d1a', '#f2c81d', '#2c9a4b', '#2459b8', '#8040b0', '#888', '#fff'];
 export const ohmText = o => o >= 1000 ? `${o / 1000}kΩ` : `${o}Ω`;
 const lead = (x1, y1, x2, y2, color = '#7d868b') => el('line', { x1, y1, x2, y2, stroke: color, 'stroke-width': 0.2 });
+// 길이 w인 저항 몸통과 색 띠. (x, y)가 가운데
+function resistorBody(x, y, w, h, ohms) {
+  const exp = Math.floor(Math.log10(ohms)) - 1, digits = Math.round(ohms / 10 ** exp);
+  const colors = [BANDS[Math.floor(digits / 10)], BANDS[digits % 10], BANDS[exp], '#c79a2b'];
+  return el('rect', { x: x - w / 2, y: y - h / 2, width: w, height: h, rx: h / 3, fill: '#e2c48f', stroke: '#a78850', 'stroke-width': 0.06 })
+    + colors.map((c, i) => el('rect', { x: x - w / 2 + w * [0.14, 0.34, 0.54, 0.8][i], y: y - h / 2, width: w * 0.08, height: h, fill: c })).join('');
+}
 
 const tag = (x, y, text) => label(x, y, text, 0.76, { fill: '#0f172a', 'font-weight': 700, stroke: '#fff', 'stroke-width': 0.3, 'paint-order': 'stroke' });
 const pinTag = (x, y, text) => {
@@ -130,14 +138,11 @@ const dot = (x, y, on) => on ? el('circle', { cx: x, cy: y, r: 0.42, fill: '#ff3
 const DRAW = {
   resistor(p, [a, b]) {
     const len = Math.hypot(b.x - a.x, b.y - a.y), angle = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
-    const exp = Math.floor(Math.log10(p.ohms)) - 1, digits = Math.round(p.ohms / 10 ** exp);
-    const colors = [BANDS[Math.floor(digits / 10)], BANDS[digits % 10], BANDS[exp], '#c79a2b'];
     const w = Math.min(2.3, len - 0.7), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
     const vertical = Math.abs(b.y - a.y) > Math.abs(b.x - a.x);
     return el('g', { transform: `translate(${a.x} ${a.y}) rotate(${angle})` },
       el('line', { x1: 0, x2: len, y1: 0, y2: 0, stroke: '#8a9195', 'stroke-width': 0.18 })
-      + el('rect', { x: len / 2 - w / 2, y: -0.36, width: w, height: 0.72, rx: 0.25, fill: '#e2c48f', stroke: '#a78850', 'stroke-width': 0.06 })
-      + colors.map((c, i) => el('rect', { x: len / 2 - w / 2 + w * [0.14, 0.34, 0.54, 0.8][i], y: -0.36, width: 0.16, height: 0.72, fill: c })).join(''))
+      + resistorBody(len / 2, 0, w, 0.72, p.ohms))
       + tag(vertical ? mx + 1.55 : mx, vertical ? my : my - 0.85, ohmText(p.ohms));
   },
   led(p, [a, k], live) {
@@ -204,17 +209,23 @@ const DRAW = {
       + (names ? at.map((q, i) => pinTag(q.x < mid ? x1 - 1.9 : x2 + 1.9, q.y, p.legs[i])).join('') : '')
       + tag(mid, top - 0.75, p.id);
   },
-  seg7(p, at, live, names) {
-    const x1 = at[0].x + 0.35, x2 = at[9].x - 0.35, top = at[0].y - 0.55, h = at[4].y - at[0].y + 1.1;
+  seg4(p, at, live) {
+    const x1 = at[0].x + 1.6, x2 = at[11].x - 1.6, top = at[0].y - 0.55, h = at[5].y - at[0].y + 1.1;
     const cx = (x1 + x2) / 2, cy = top + h / 2;
-    const lit = live && p.id in live.out ? segmentsOf(p, live.out[p.id]) : '';
+    const side = q => q.x < cx ? 1 : -1;
+    const shown = live?.out[p.id] ?? '    ';
     const shape = { a: [-1, -2, 1, -2], b: [1.1, -1.85, 1.1, -0.15], c: [1.1, 0.15, 1.1, 1.85], d: [-1, 2, 1, 2], e: [-1.1, 0.15, -1.1, 1.85], f: [-1.1, -1.85, -1.1, -0.15], g: [-1, 0, 1, 0] };
-    return el('rect', { x: x1, y: top, width: x2 - x1, height: h, rx: 0.2, fill: '#1c1f21' })
-      + Object.entries(shape).map(([k, [a, b, c, d]]) => el('line', { x1: cx + a * 0.85, y1: cy + b * 0.95, x2: cx + c * 0.85, y2: cy + d * 0.95, stroke: lit.includes(k) ? '#ff3b30' : '#4a3533', 'stroke-width': 0.34, 'stroke-linecap': 'round' })).join('')
-      + el('circle', { cx: cx + 1.5, cy: cy + 1.9, r: 0.2, fill: '#4a3533' })
-      + at.map((q, i) => label(q.x < cx ? x1 + 0.15 : x2 - 0.15, q.y, i + 1, 0.55, { 'text-anchor': q.x < cx ? 'start' : 'end' })).join('')
-      + (names ? at.map((q, i) => pinTag(q.x < cx ? q.x - 1.4 : q.x + 1.4, q.y, p.legs[i])).join('') : '')
-      + tag(cx, top - 0.6, p.id);
+    const digit = (ch, i) => {
+      const dx = cx + (i - 1.5) * 1.1;
+      return Object.entries(shape).map(([k, [a, b, c, d]]) => el('line', { x1: dx + a * 0.3, y1: cy + b * 0.65, x2: dx + c * 0.3, y2: cy + d * 0.65, stroke: DIGITS[ch].includes(k) ? '#ff3b30' : '#4a3533', 'stroke-width': 0.17, 'stroke-linecap': 'round' })).join('')
+        + el('circle', { cx: dx + 0.46, cy: cy + 1.3, r: 0.1, fill: '#4a3533' });
+    };
+    return at.map(q => lead(q.x, q.y, q.x < cx ? x1 : x2, q.y)).join('')
+      + at.map((q, i) => p.legs[i].startsWith('자리') ? '' : resistorBody(q.x + side(q) * 0.85, q.y, 1.05, 0.5, p.ohms)).join('')
+      + el('rect', { x: x1, y: top, width: x2 - x1, height: h, rx: 0.2, fill: '#1c1f21' })
+      + [...shown].map(digit).join('')
+      + at.map((q, i) => label(q.x < cx ? x1 + 0.1 : x2 - 0.1, q.y, i + 1, 0.46, { 'text-anchor': q.x < cx ? 'start' : 'end' })).join('')
+      + tag(cx, top - 0.6, `${p.id} · ${ohmText(p.ohms)}×8`);
   },
   pir: (p, at, live) => board(p, at, 'PIR', (x, y) => el('circle', { cx: x, cy: y, r: 0.9, fill: '#e9ecee' }) + dot(x, y, live?.sense[p.id])),
   ir: (p, at, live) => board(p, at, 'IR', (x, y) => el('circle', { cx: x, cy: y - 0.6, r: 0.45, fill: '#cfe3ff' }) + el('circle', { cx: x, cy: y + 0.6, r: 0.45, fill: '#23282b' }) + dot(x, y, live?.sense[p.id])),
@@ -224,10 +235,14 @@ const DRAW = {
 };
 DRAW.button4 = DRAW.button;
 
+// 4자리 7세그먼트의 다리 이름은 선을 꽂는 구멍을 비켜 바깥에, 선 위에 쓴다
+const seg4Names = (p, at) => at.map((q, i) => pinTag(q.x + (q.x < at[11].x ? -2.6 : 2.6), q.y, p.legs[i])).join('');
+
 // live: 동작을 보여 줄 때 { press, turn, sense, out: { 부품: 값 } }
 // over: 선 위에 그리는 층
-export const drawParts = (parts, live, names, over = false) => parts.filter(p => onTop(p) === over).map(p => {
+export const drawParts = (parts, live, names, over = false) => parts.map(p => {
   const at = p.at.map(id => points.get(id));
+  if (onTop(p) !== over) return over && names && p.type === 'seg4' ? seg4Names(p, at) : '';
   const ends = p.type === 'led' ? '' : at.map(q => el('circle', { cx: q.x, cy: q.y, r: 0.25, fill: '#aeb6ba', stroke: '#5c6468', 'stroke-width': 0.07 })).join('');
   return ends + DRAW[p.type](p, at, live, names);
 }).join('');

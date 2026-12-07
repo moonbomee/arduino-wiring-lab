@@ -48,7 +48,7 @@ python3 -m http.server 8303 --bind 127.0.0.1
   - `sense` 센서 상황. `pir`·`ir`은 `true`/`false`(감지), `ultrasonic`은 거리(cm).
   - `read` 입력 핀마다 읽혀야 하는 값: `HIGH`/`LOW`/`PULSE` 또는 `analogRead` 값 0~1023.
   - `write` 코드가 출력 핀마다 내보내는 값: `HIGH`/`LOW`/`PULSE`/`TONE` 또는 `analogWrite` 값 0~255.
-  - `expect` 부품이 해야 하는 동작: LED `on`/`off`/0~255, 7세그먼트 숫자(`""`는 꺼짐), 스피커 `sound`/`silent`, 모터 -255~255(부호는 방향, 전체가 반대로 돌아도 정답).
+  - `expect` 부품이 해야 하는 동작: LED `on`/`off`/0~255, 4자리 7세그먼트 네 글자(`"0511"`, 빈 자리는 공백), 스피커 `sound`/`silent`, 모터 -255~255(부호는 방향, 전체가 반대로 돌아도 정답).
   - 해당 없는 칸은 뺀다. 정답이면 상태를 적은 순서대로 자동으로 번갈아 보여 준다.
   - 상태 이름은 자동으로 붙고, `name`으로 바꿀 수 있다.
 - `groups`: 핀 여러 개를 한 이름으로 묶는다. `{"SEG": ["58", …, "64"]}`로 두면 `"pins": {"SEG": "OUTPUT"}`, `"write": {"SEG": "1111110"}`(순서대로 1=HIGH).
@@ -73,21 +73,20 @@ python3 -m http.server 8303 --bind 127.0.0.1
 | `speaker` | +, - | |
 | `motor` | 두 다리 | |
 | `driver` | L293D 1~16번 다리 | `"at": "e8"`처럼 1번 다리 구멍만 적는다(e열) |
-| `seg7` | 1~10번 다리 (e d COM c dp b a COM f g) | `common` 필수(`anode`/`cathode`). `at`은 1번 다리(c열). 숫자 모양을 바꾸려면 `digits`: `{"7": "abcf"}` |
+| `seg4` | 1~12번 다리 (e d dp c g 자리4 b 자리3 자리2 f a 자리1) | 4자리, 공통 음극. `at`은 1번 다리(b열). `ohms`는 세그먼트 8개 다리에 달린 저항 |
 | `pir` | VCC, OUT, GND | |
 | `ir` | VCC, GND, OUT | 물체가 있으면 OUT이 LOW |
 | `ultrasonic` | VCC, TRIG, ECHO, GND | |
-| `accel` | GND, VCC, SDA, SCL | |
+| `accel` | GND, VCC, CS, INT1, INT2, SDO, SDA, SCL | |
 
 - `pot`, `speaker`, `motor`, 센서는 `"at": "j6"`처럼 첫 구멍만 적으면 아래로 자동 배치된다(보드 오른쪽에 그려지므로 j열).
 - 센서 다리 순서가 시험 그림과 다르면 부품에 `"legs": ["VCC", "GND", "OUT"]`처럼 적어 바꾼다.
 
 ## 확인하지 않은 부분
 
-아래는 흔히 쓰는 값과 표준 배치를 따랐다. 실제 부품이나 시험 그림과 다르면 문제 파일을 고친다.
+강의 자료의 회로 그림과 맞춰 보지 못해 흔한 값과 배치를 따랐다. 시험 그림이 다르면 문제 파일을 고친다.
 
 - 저항값(LED 220Ω, 풀업·풀다운 10kΩ, 스피커 220Ω), 가변저항 10kΩ
+- 적외선 장애물 센서(`10-2-ir`)의 종류와 다리 순서
+- 4장 가변저항 문제(`04-1-pot-led`)의 배치
 - 네 다리 버튼(`button4`)의 다리 배치
-- L293D 핀 배치와 모터 전원(VCC2)을 5V에서 받는 것(Vin도 정답 처리)
-- 1자리 7세그먼트를 COM 저항 하나로 잇는 회로
-- PIR·IR·초음파·가속도 센서의 다리 순서, IR 모듈 종류(감지하면 LOW)

@@ -20,7 +20,7 @@
     "}"
   ],
   "parts": [
-    { "id": "PIR1", "type": "pir", "at": "j6" },
+    { "id": "PIR1", "type": "pir", "legs": ["GND", "OUT", "VCC"], "at": "j6" },
     { "id": "R1", "type": "resistor", "ohms": 220, "at": ["e14", "f14"] },
     { "id": "LED1", "type": "led", "at": ["h18", "j20"] }
   ],
@@ -29,6 +29,6 @@
     { "sense": { "PIR1": false }, "read": { "8": "LOW" }, "write": { "12": "LOW" }, "expect": { "LED1": "off" } },
     { "sense": { "PIR1": true }, "read": { "8": "HIGH" }, "write": { "12": "HIGH" }, "expect": { "LED1": "on" } }
   ],
-  "solution": [["5V", "g6"], ["8", "g7"], ["GND", "g8"], ["12", "a14"], ["h14", "g18"], ["g20", "GND.2"]],
+  "solution": [["GND", "g6"], ["8", "g7"], ["5V", "g8"], ["12", "a14"], ["h14", "g18"], ["g20", "GND.2"]],
   "explain_ko": "VCC 5V · GND · OUT 8번"
 }
