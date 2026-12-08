@@ -1,7 +1,7 @@
 {
   "title": "가변저항으로 DC 모터 제어",
-  "question_en": "The speed and direction of the DC motor are controlled by the potentiometer through the motor driver chip. Read the sketch and draw all jumper wires.",
-  "question_ko": "모터 드라이버 칩을 통해 가변저항으로 DC 모터의 속도와 방향을 제어한다. 스케치를 읽고 점퍼선을 모두 그려라.",
+  "question_en": "The speed and direction of the DC motor are controlled by the potentiometer through the motor driver chip. The value read must increase as the potentiometer is turned clockwise. Read the sketch and draw all jumper wires.",
+  "question_ko": "모터 드라이버 칩을 통해 가변저항으로 DC 모터의 속도와 방향을 제어한다. 시계 방향으로 돌릴수록 읽은 값이 커져야 한다. 스케치를 읽고 점퍼선을 모두 그려라.",
   "sketch": [
     "int Enable1 = 38, PWM1 = 9, DIR1 = 39;",
     "void setup() {",

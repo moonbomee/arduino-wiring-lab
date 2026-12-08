@@ -1,7 +1,7 @@
 {
   "title": "가변저항으로 음 고르기",
-  "question_en": "The note played by the speaker is selected with the potentiometer. Read the sketch and draw all jumper wires.",
-  "question_ko": "스피커가 내는 음을 가변저항으로 고른다. 스케치를 읽고 점퍼선을 모두 그려라.",
+  "question_en": "The speaker must play a higher note as the potentiometer is turned clockwise. Read the sketch and draw all jumper wires.",
+  "question_ko": "가변저항을 시계 방향으로 돌릴수록 스피커가 높은 음을 내야 한다. 스케치를 읽고 점퍼선을 모두 그려라.",
   "sketch": [
     "#include <pitches.h>",
     "int melody[] = {0, NOTE_C4, NOTE_D4,",

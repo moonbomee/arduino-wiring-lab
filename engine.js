@@ -13,7 +13,7 @@ export const PARTS = {
   button: { legs: ['한쪽', '반대쪽'] },
   // 위 둘끼리, 아래 둘끼리 늘 이어져 있다
   button4: { legs: ['왼쪽 위', '오른쪽 위', '왼쪽 아래', '오른쪽 아래'] },
-  pot: { legs: ['한쪽 끝', '가운데', '반대쪽 끝'], step: 1 },
+  pot: { legs: ['왼쪽', '가운데', '오른쪽'], step: 1 }, // 손잡이를 앞에서 보고 다리를 아래로 둔 방향
   speaker: { legs: ['+', '-'], step: 2 },
   motor: { legs: ['한쪽', '반대쪽'], step: 2 },
   // 아래 둘은 홈을 건너 꽂는 부품: 왼쪽 열을 내려갔다가 오른쪽 열을 올라오는 순서가 다리 번호다
@@ -187,7 +187,7 @@ function solve(problem, root, s, levels, leak, opt) {
       if (p.type === 'speaker') link(x, y, SPEAKER_OHMS);
       if (p.type === 'motor') link(x, y, MOTOR_OHMS);
       if (p.type === 'pot') {
-        const t = opt.mirror?.includes(p.id) ? 1 - s.turn[p.id] : s.turn[p.id];
+        const t = s.turn[p.id]; // 0이면 왼쪽 다리, 시계 방향으로 끝까지 돌린 1이면 오른쪽 다리
         link(x, y, Math.max(1, p.ohms * t));
         link(y, z, Math.max(1, p.ohms * (1 - t)));
       }
@@ -277,18 +277,7 @@ export function stateName(problem, s) {
   return words.join(' · ') || Object.entries(s.write).map(([p, v]) => `${pinName(p)} ${v}`).join(' · ');
 }
 
-// 가변저항은 양 끝을 바꿔 꽂으면 도는 방향만 반대가 되므로 둘 다 정답이다
 export function grade(problem, wires) {
-  let best = gradeOne(problem, wires, []);
-  for (const p of ofType(problem, 'pot')) {
-    if (best.ok) break;
-    const other = gradeOne(problem, wires, [p.id]);
-    if (other.errors.length < best.errors.length) best = other;
-  }
-  return best;
-}
-
-function gradeOne(problem, wires, mirror) {
   const errors = [];
   const add = (kind, text) => { if (!errors.some(e => e.text === text)) errors.push({ kind, text }); };
   const done = () => ({ ok: !errors.length, errors });
@@ -325,9 +314,8 @@ function gradeOne(problem, wires, mirror) {
   for (const p of problem.parts) if (PARTS[p.type].need) checkPower(p, rest, add);
 
   // 2. 상태마다 풀기
-  const opt = { mirror };
-  const runs = problem.states.map(s => runState(problem, wires, s, opt));
-  const c = { problem, wires, runs, rest, add, opt, plan: makeNets(problem.parts, problem.solution, []) };
+  const runs = problem.states.map(s => runState(problem, wires, s));
+  const c = { problem, wires, runs, rest, add, plan: makeNets(problem.parts, problem.solution, []) };
 
   for (const p of ofType(problem, 'led')) checkLed(c, p);
   for (const p of ofType(problem, 'seg4')) checkSeg4(c, p);
@@ -384,7 +372,7 @@ function checkLeg({ problem, rest, add }, p, leg, pin) {
   return false;
 }
 
-function checkLed({ problem, wires, runs, add, opt }, led) {
+function checkLed({ problem, wires, runs, add }, led) {
   const name = led.id;
   if (runs.some(r => r.amps[name] > LED_BURN)) {
     add('no-resistor', `${name} 저항 없음`);
@@ -409,7 +397,7 @@ function checkLed({ problem, wires, runs, add, opt }, led) {
   }
   const shouldBeOn = wrong.find(r => isOn(r.s.expect[name]));
   if (shouldBeOn) {
-    const amps = runState(problem, wires, shouldBeOn.s, { ...opt, flipped: name }).amps[name];
+    const amps = runState(problem, wires, shouldBeOn.s, { flipped: name }).amps[name];
     if (shouldBeOn.amps[name] < 1e-5 && amps > 1e-5) {
       add('reversed', `${name} 방향 반대`);
       if (amps > LED_BURN) add('no-resistor', `${name} 저항 없음`);
@@ -593,6 +581,7 @@ function checkSensor(c, pin, run) {
     }
     if (!checkLeg(c, p, '가운데', pin)) return;
     const ends = [x, y].map(h => railVolt(rest, h));
+    if (ends[0] === 5 && ends[1] === 0) return add('pot-swap', `${p.id} 5V·GND 반대: 손잡이를 앞에서 보고 다리를 아래로 두면 왼쪽이 GND`);
     if (ends.includes(5) && ends.includes(0)) return add('read', `${P}에 다른 것도 연결`);
     const lack = [[5, '5V'], [0, 'GND']].filter(([v]) => !ends.includes(v)).map(([, n]) => n);
     return add('pot-rail', lack.length === 2 ? `${p.id} 양 끝은 5V·GND` : `${p.id} 끝 다리 ${lack[0]} 없음`);
