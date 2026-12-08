@@ -1,7 +1,7 @@
 {
   "title": "가변저항과 7세그먼트",
-  "question_en": "Show the potentiometer value on the 4-digit 7-segment display (common cathode). Draw all jumper wires.",
-  "question_ko": "가변저항 값을 4자리 7세그먼트(공통 음극)에 표시한다. 점퍼선을 모두 그려라.",
+  "question_en": "Show the potentiometer value on the 4-digit 7-segment display (common cathode). The value must increase as the potentiometer is turned clockwise. Draw all jumper wires.",
+  "question_ko": "가변저항 값을 4자리 7세그먼트(공통 음극)에 표시한다. 시계 방향으로 돌릴수록 값이 커져야 한다. 점퍼선을 모두 그려라.",
   "sketch": [
     "int digit_pin[] = {66,67,68,69};",
     "int segment_pin[] =",

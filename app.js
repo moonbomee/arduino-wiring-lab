@@ -1,5 +1,5 @@
-import { grade, loadProblem, internalNet, stateName, pinName } from './engine.js?v=4';
-import { WIDTH, HEIGHT, points, drawBase, drawParts, drawWires, wirePath, pointName } from './board.js?v=4';
+import { grade, loadProblem, internalNet, stateName, pinName } from './engine.js?v=5';
+import { WIDTH, HEIGHT, points, drawBase, drawParts, drawWires, wirePath, pointName } from './board.js?v=5';
 import { addSolved, nextToSolve } from './progress.js?v=2';
 import { setupList } from './list.js?v=3';
 import { startSheet, sync } from './sheet.js?v=2';

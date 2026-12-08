@@ -1,5 +1,5 @@
 // 보드와 부품 그리기. 좌표 1 = 구멍 간격 한 칸
-import { ROWS, internalNet, pinName, legName, DIGITS } from './engine.js?v=4';
+import { ROWS, internalNet, pinName, legName, DIGITS } from './engine.js?v=5';
 
 export const WIDTH = 42.2, HEIGHT = 35.6;
 export const points = new Map(); // id -> { id, x, y }
@@ -173,7 +173,7 @@ const DRAW = {
       + tag(cx, cy - 1.45, p.id);
   },
   pot(p, at, live) {
-    const x = at[0].x + 2.3, y = at[1].y, angle = -135 + 270 * (live?.turn[p.id] ?? 0.5);
+    const x = at[0].x + 2.3, y = at[1].y, angle = -45 + 270 * (live?.turn[p.id] ?? 0.5); // 다리가 화면 왼쪽을 향한다
     return at.map(q => lead(q.x, q.y, x - 1.2, q.y)).join('')
       + el('rect', { x: x - 1.35, y: y - 1.5, width: 2.7, height: 3, rx: 0.3, fill: '#2459b8' })
       + el('circle', { cx: x, cy: y, r: 1, fill: '#dfe3e6' })
