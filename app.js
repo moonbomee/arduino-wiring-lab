@@ -1,12 +1,11 @@
-import { grade, loadProblem, internalNet, stateName, pinName } from './engine.js?v=5';
-import { WIDTH, HEIGHT, points, drawBase, drawParts, drawWires, wirePath, pointName } from './board.js?v=5';
+import { grade, loadProblem, internalNet, stateName, pinName } from './engine.js?v=6';
+import { layout, points, drawBase, drawParts, drawWires, wirePath, pointName } from './board.js?v=6';
 import { addSolved, nextToSolve } from './progress.js?v=2';
 import { setupList } from './list.js?v=3';
 import { startSheet, sync } from './sheet.js?v=2';
 
 const $ = id => document.getElementById(id);
 const svg = $('board'), scroll = $('scroll');
-svg.setAttribute('viewBox', `0 0 ${WIDTH} ${HEIGHT}`);
 
 let problem;
 let problemId;
@@ -45,7 +44,10 @@ async function init() {
   }
 
   if (!/^[\w-]+$/.test(id)) throw new Error('문제 id에는 영문, 숫자, -, _만 쓸 수 있어요');
-  const loaded = loadProblem(await getJson(`problems/${id}.json`), p => points.has(p));
+  const raw = await getJson(`problems/${id}.json`);
+  const size = layout(raw.parts || []);
+  svg.setAttribute('viewBox', `0 0 ${size.join(' ')}`);
+  const loaded = loadProblem(raw, p => points.has(p));
   if (loaded.errors.length) return fail(`problems/${id}.json을 고쳐야 해요\n- ${loaded.errors.join('\n- ')}`);
   problem = loaded.problem;
   problemId = id;

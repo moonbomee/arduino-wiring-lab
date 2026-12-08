@@ -18,8 +18,8 @@ export const PARTS = {
   motor: { legs: ['한쪽', '반대쪽'], step: 2 },
   // 아래 둘은 홈을 건너 꽂는 부품: 왼쪽 열을 내려갔다가 오른쪽 열을 올라오는 순서가 다리 번호다
   driver: { legs: ['EN1', 'IN1', 'OUT1', 'GND', 'GND', 'OUT2', 'IN2', 'VCC2', 'EN2', 'IN3', 'OUT3', 'GND', 'GND', 'OUT4', 'IN4', 'VCC1'], across: 'f' },
-  // 4자리 7세그먼트 12다리. 자리 선택이 아닌 8개에는 직렬 저항(ohms)이 달려 있다
-  seg4: { legs: ['e', 'd', 'dp', 'c', 'g', '자리4', 'b', '자리3', '자리2', 'f', 'a', '자리1'], across: 'i' },
+  // 4자리 7세그먼트 12다리. D1~D4는 자리 선택이고, 나머지 8개에는 직렬 저항(ohms)이 달려 있다
+  seg4: { legs: ['E', 'D', 'dp', 'C', 'G', 'D4', 'B', 'D3', 'D2', 'F', 'A', 'D1'], across: 'i', step: 2 },
   // 센서 모듈: 다리 순서는 문제 파일의 legs로 바꿀 수 있다. need는 전원 다리의 최저 전압
   pir: { legs: ['VCC', 'OUT', 'GND'], step: 1, need: { VCC: 4.5 } },
   ir: { legs: ['VCC', 'GND', 'OUT'], step: 1, need: { VCC: 3.2 } },
@@ -602,9 +602,9 @@ function spread(part, n) {
   if (Array.isArray(part.at)) return part.at.map(normalize);
   const m = /^([a-j])(\d+)$/.exec(part.at || ''), spec = PARTS[part.type];
   if (!m || !spec) return [];
-  const row = +m[2];
-  if (spec.across) return Array.from({ length: n }, (_, i) => i < n / 2 ? m[1] + (row + i) : spec.across + (row + n - 1 - i));
-  return Array.from({ length: n }, (_, i) => m[1] + (row + i * (spec.step || 1)));
+  const row = +m[2], step = spec.step || 1;
+  if (spec.across) return Array.from({ length: n }, (_, i) => i < n / 2 ? m[1] + (row + i * step) : spec.across + (row + (n - 1 - i) * step));
+  return Array.from({ length: n }, (_, i) => m[1] + (row + i * step));
 }
 
 // 문제 파일을 읽어 빈 칸을 채우고, 잘못 적은 곳을 errors로 돌려준다

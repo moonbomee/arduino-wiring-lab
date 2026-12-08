@@ -1,7 +1,7 @@
 // 보드와 부품 그리기. 좌표 1 = 구멍 간격 한 칸
-import { ROWS, internalNet, pinName, legName, DIGITS } from './engine.js?v=5';
+import { ROWS, internalNet, pinName, legName, DIGITS } from './engine.js?v=6';
 
-export const WIDTH = 42.2, HEIGHT = 35.6;
+const HEIGHT = 35.6;
 export const points = new Map(); // id -> { id, x, y }
 const put = (id, x, y) => points.set(id, { id, x, y });
 
@@ -48,42 +48,63 @@ for (let i = 0; i < 18; i++) {
 }
 headers.push([1.3, 32, 18, 2]);
 
-// ---- 빵판
+// ---- 빵판. 세로로 놓은 좌표(u: a~j 방향, v: 줄 방향)로 적고 place가 화면 위치로 옮긴다
 const COLS = { a: 27, b: 28, c: 29, d: 30, e: 31, f: 33.6, g: 34.6, h: 35.6, i: 36.6, j: 37.6 };
 const RAIL = { 'L+': 24.1, 'L-': 25.1, 'R+': 40.1, 'R-': 41.1 };
 const rowY = r => 3.2 + r;
-for (let r = 1; r <= ROWS; r++) {
-  for (const c in COLS) put(c + r, COLS[c], rowY(r));
-  for (const c in RAIL) put(c + r, RAIL[c], rowY(r));
+const pins = [...points.values()];
+let flat, rows, place, shift;
+
+// 4자리 7세그먼트는 강의 자료처럼 다리가 위아래로 가게, 빵판을 눕혀 아두이노 왼쪽에 놓는다. 화면 크기를 돌려준다
+export function layout(parts) {
+  flat = parts.some(p => p.type === 'seg4');
+  rows = flat ? 20 : ROWS;
+  place = flat ? (u, v) => [v - 1.6, 50.4 - u] : (u, v) => [u, v];
+  shift = flat ? rows + 4.4 : 0;
+  points.clear();
+  for (const p of pins) put(p.id, p.x + shift, p.y);
+  for (let r = 1; r <= rows; r++) {
+    for (const c in COLS) put(c + r, ...place(COLS[c], rowY(r)));
+    for (const c in RAIL) put(c + r, ...place(RAIL[c], rowY(r)));
+  }
+  return [flat ? shift + 20.4 : 42.2, HEIGHT];
+}
+
+const isPin = id => !/^([a-j]|[LR][+-])\d+$/.test(id);
+function placedRect(u, v, width, height, attrs) {
+  const [x1, y1] = place(u, v), [x2, y2] = place(u + width, v + height);
+  return el('rect', { x: Math.min(x1, x2), y: Math.min(y1, y2), width: Math.abs(x2 - x1), height: Math.abs(y2 - y1), ...attrs });
 }
 
 export function drawBase() {
-  const s = [];
-  s.push(el('rect', { x: 0.4, y: 1.4, width: 19.8, height: 33.6, rx: 0.6, fill: '#12607c' }));
-  s.push(el('rect', { x: 2.6, y: 0.3, width: 3.2, height: 4.4, rx: 0.2, fill: '#23282b' }));
-  s.push(el('rect', { x: 12, y: 0.2, width: 4, height: 4.2, rx: 0.2, fill: '#c3c9cd' }));
-  s.push(label(14, 2.4, 'USB', 0.8, { fill: '#4a5357' }));
-  s.push(el('rect', { x: 8, y: 15, width: 4.6, height: 4.6, rx: 0.2, fill: '#23282b' }));
-  s.push(label(10.3, 24.2, 'Arduino', 1.5, { 'font-weight': 700 }), label(10.3, 26, 'MEGA 2560', 1.1));
-  for (const [x, y, width, height] of headers) s.push(el('rect', { x, y, width, height, fill: '#1c2023' }));
-  for (const [x, y] of dead) s.push(el('rect', { x: x - 0.2, y: y - 0.2, width: 0.4, height: 0.4, fill: '#3a4044' }));
-  s.push(...texts);
+  const mega = [], s = [];
+  mega.push(el('rect', { x: 0.4, y: 1.4, width: 19.8, height: 33.6, rx: 0.6, fill: '#12607c' }));
+  mega.push(el('rect', { x: 2.6, y: 0.3, width: 3.2, height: 4.4, rx: 0.2, fill: '#23282b' }));
+  mega.push(el('rect', { x: 12, y: 0.2, width: 4, height: 4.2, rx: 0.2, fill: '#c3c9cd' }));
+  mega.push(label(14, 2.4, 'USB', 0.8, { fill: '#4a5357' }));
+  mega.push(el('rect', { x: 8, y: 15, width: 4.6, height: 4.6, rx: 0.2, fill: '#23282b' }));
+  mega.push(label(10.3, 24.2, 'Arduino', 1.5, { 'font-weight': 700 }), label(10.3, 26, 'MEGA 2560', 1.1));
+  for (const [x, y, width, height] of headers) mega.push(el('rect', { x, y, width, height, fill: '#1c2023' }));
+  for (const [x, y] of dead) mega.push(el('rect', { x: x - 0.2, y: y - 0.2, width: 0.4, height: 0.4, fill: '#3a4044' }));
+  s.push(el('g', { transform: `translate(${shift} 0)` }, mega.join('') + texts.join('')));
 
-  s.push(el('rect', { x: 23.2, y: 1.8, width: 18.8, height: 32.6, rx: 0.4, fill: '#f1f0ec', stroke: '#c9c8c2', 'stroke-width': 0.08 }));
-  s.push(el('rect', { x: 31.75, y: 1.8, width: 1.1, height: 32.6, fill: '#dcdbd5' }));
-  for (const [id, x] of Object.entries(RAIL)) {
+  const length = rows + 2.6;
+  s.push(placedRect(23.2, 1.8, 18.8, length, { rx: 0.4, fill: '#f1f0ec', stroke: '#c9c8c2', 'stroke-width': 0.08 }));
+  s.push(placedRect(31.75, 1.8, 1.1, length, { fill: '#dcdbd5' }));
+  for (const [id, u] of Object.entries(RAIL)) {
     const plus = id[1] === '+', color = plus ? '#d0342c' : '#2459b8';
-    const lx = plus ? x - 0.5 : x + 0.5;
-    s.push(el('line', { x1: lx, x2: lx, y1: 3.8, y2: 33.6, stroke: color, 'stroke-width': 0.1 }));
-    s.push(label(x, 2.9, plus ? '+' : '−', 1.2, { fill: color, 'font-weight': 700 }));
+    const lu = plus ? u - 0.5 : u + 0.5;
+    const [x1, y1] = place(lu, 3.8), [x2, y2] = place(lu, rows + 3.6);
+    s.push(el('line', { x1, x2, y1, y2, stroke: color, 'stroke-width': 0.1 }));
+    s.push(label(...place(u, 2.9), plus ? '+' : '−', 1.2, { fill: color, 'font-weight': 700 }));
   }
-  for (const c in COLS) s.push(label(COLS[c], 3.1, c, 0.8, { fill: '#5c6870' }));
-  for (let r = 1; r <= ROWS; r++) {
+  for (const c in COLS) s.push(label(...place(COLS[c], 3.1), c, 0.8, { fill: '#5c6870' }));
+  for (let r = 1; r <= rows; r++) {
     const strong = r === 1 || r % 5 === 0;
-    for (const x of [26.15, 38.5]) s.push(label(x, rowY(r), r, 0.62, { fill: strong ? '#1d2327' : '#8b959b', 'font-weight': strong ? 700 : 400 }));
+    for (const u of [26.15, 38.5]) s.push(label(...place(u, rowY(r)), r, 0.62, { fill: strong ? '#1d2327' : '#8b959b', 'font-weight': strong ? 700 : 400 }));
   }
   for (const p of points.values()) {
-    const pin = p.x < 21;
+    const pin = isPin(p.id);
     s.push(el('rect', { x: p.x - 0.21, y: p.y - 0.21, width: 0.42, height: 0.42, rx: 0.06, fill: pin ? '#0a0c0d' : '#55595b', stroke: pin ? '#8d979c' : 'none', 'stroke-width': 0.07 }));
   }
   return s.join('');
@@ -173,12 +194,14 @@ const DRAW = {
       + tag(cx, cy - 1.45, p.id);
   },
   pot(p, at, live) {
-    const x = at[0].x + 2.3, y = at[1].y, angle = -45 + 270 * (live?.turn[p.id] ?? 0.5); // 다리가 화면 왼쪽을 향한다
-    return at.map(q => lead(q.x, q.y, x - 1.2, q.y)).join('')
-      + el('rect', { x: x - 1.35, y: y - 1.5, width: 2.7, height: 3, rx: 0.3, fill: '#2459b8' })
-      + el('circle', { cx: x, cy: y, r: 1, fill: '#dfe3e6' })
-      + el('line', { x1: x, y1: y, x2: x, y2: y - 0.95, stroke: '#1d2327', 'stroke-width': 0.24, transform: `rotate(${angle} ${x} ${y})` })
-      + tag(x - 0.4, y - 2.1, `${p.id} ${ohmText(p.ohms)}`);
+    // 다리가 아래를 향한 그림. 세로 빵판에서는 다리가 화면 왼쪽을 향하게 돌린다
+    const { x, y } = at[1], angle = -135 + 270 * (live?.turn[p.id] ?? 0.5);
+    return el('g', { transform: `translate(${x} ${y}) rotate(${flat ? 0 : 90})` },
+      [-1, 0, 1].map(k => lead(k, 0, k, -1.1)).join('')
+      + el('rect', { x: -1.5, y: -3.65, width: 3, height: 2.7, rx: 0.3, fill: '#2459b8' })
+      + el('circle', { cx: 0, cy: -2.3, r: 1, fill: '#dfe3e6' })
+      + el('line', { x1: 0, y1: -2.3, x2: 0, y2: -3.25, stroke: '#1d2327', 'stroke-width': 0.24, transform: `rotate(${angle} 0 -2.3)` }))
+      + (flat ? tag(x, y - 4.95, `${p.id} ${ohmText(p.ohms)}`) : tag(x + 1.9, y - 2.1, `${p.id} ${ohmText(p.ohms)}`));
   },
   speaker(p, at, live) {
     const x = at[0].x + 2.3, y = (at[0].y + at[1].y) / 2, on = live?.out[p.id] === 'sound';
@@ -209,23 +232,22 @@ const DRAW = {
       + (names ? at.map((q, i) => pinTag(q.x < mid ? x1 - 1.9 : x2 + 1.9, q.y, p.legs[i])).join('') : '')
       + tag(mid, top - 0.75, p.id);
   },
+  // 강의 자료의 그림처럼 위에 12~7번, 아래에 1~6번 다리
   seg4(p, at, live) {
-    const x1 = at[0].x + 1.6, x2 = at[11].x - 1.6, top = at[0].y - 0.55, h = at[5].y - at[0].y + 1.1;
-    const cx = (x1 + x2) / 2, cy = top + h / 2;
-    const side = q => q.x < cx ? 1 : -1;
-    const shown = live?.out[p.id] ?? '    ';
-    const shape = { a: [-1, -2, 1, -2], b: [1.1, -1.85, 1.1, -0.15], c: [1.1, 0.15, 1.1, 1.85], d: [-1, 2, 1, 2], e: [-1.1, 0.15, -1.1, 1.85], f: [-1.1, -1.85, -1.1, -0.15], g: [-1, 0, 1, 0] };
-    const digit = (ch, i) => {
-      const dx = cx + (i - 1.5) * 1.1;
-      return Object.entries(shape).map(([k, [a, b, c, d]]) => el('line', { x1: dx + a * 0.3, y1: cy + b * 0.65, x2: dx + c * 0.3, y2: cy + d * 0.65, stroke: DIGITS[ch].includes(k) ? '#ff3b30' : '#4a3533', 'stroke-width': 0.17, 'stroke-linecap': 'round' })).join('')
-        + el('circle', { cx: dx + 0.46, cy: cy + 1.3, r: 0.1, fill: '#4a3533' });
-    };
-    return at.map(q => lead(q.x, q.y, q.x < cx ? x1 : x2, q.y)).join('')
-      + at.map((q, i) => p.legs[i].startsWith('자리') ? '' : resistorBody(q.x + side(q) * 0.85, q.y, 1.05, 0.5, p.ohms)).join('')
-      + el('rect', { x: x1, y: top, width: x2 - x1, height: h, rx: 0.2, fill: '#1c1f21' })
-      + [...shown].map(digit).join('')
-      + at.map((q, i) => label(q.x < cx ? x1 + 0.1 : x2 - 0.1, q.y, i + 1, 0.46, { 'text-anchor': q.x < cx ? 'start' : 'end' })).join('')
-      + tag(cx, top - 0.6, `${p.id} · ${ohmText(p.ohms)}×8`);
+    const x = at[0].x - 0.8, w = at[5].x - at[0].x + 1.6, top = at[11].y + 1.9, bottom = at[0].y - 1.9;
+    const cell = w / 4, cy = (top + bottom) / 2, shown = live?.out[p.id];
+    const shape = { a: [-0.6, -1.3, 0.6, -1.3], b: [0.75, -1.15, 0.75, -0.15], c: [0.75, 0.15, 0.75, 1.15], d: [-0.6, 1.3, 0.6, 1.3], e: [-0.75, 0.15, -0.75, 1.15], f: [-0.75, -1.15, -0.75, -0.15], g: [-0.6, 0, 0.6, 0] };
+    const digit = i => el('g', { transform: `translate(${x + cell * (i + 0.5) - 0.15} ${cy}) skewX(-6)` },
+      Object.entries(shape).map(([k, [x1, y1, x2, y2]]) => el('line', { x1, y1, x2, y2, stroke: !shown ? '#1d2327' : DIGITS[shown[i]].includes(k) ? '#ff3b30' : '#d5dade', 'stroke-width': 0.28, 'stroke-linecap': 'round' })).join('')
+      + el('circle', { cx: 1.2, cy: 1.3, r: 0.17, fill: shown ? '#d5dade' : '#1d2327' }));
+    const under = q => q.y > cy;
+    return at.map(q => lead(q.x, q.y, q.x, under(q) ? bottom : top)).join('')
+      + at.map((q, i) => /^D\d/.test(p.legs[i]) ? '' : el('g', { transform: `translate(${q.x} ${q.y + (under(q) ? -1 : 1)}) rotate(90)` }, resistorBody(0, 0, 1.15, 0.55, p.ohms))).join('')
+      + el('rect', { x, y: top, width: w, height: bottom - top, fill: '#fff', stroke: '#1d2327', 'stroke-width': 0.14 })
+      + [1, 2, 3].map(i => el('line', { x1: x + cell * i, x2: x + cell * i, y1: top, y2: bottom, stroke: '#1d2327', 'stroke-width': 0.08 })).join('')
+      + [0, 1, 2, 3].map(digit).join('')
+      + at.map((q, i) => label(q.x, under(q) ? bottom - 0.42 : top + 0.42, i + 1, 0.66, { fill: '#1d2327', 'font-weight': 600, stroke: '#fff', 'stroke-width': 0.35, 'paint-order': 'stroke' })).join('')
+      + tag(x + w / 2, at[11].y - 5.95, `${p.id} · ${ohmText(p.ohms)}×8`);
   },
   pir: (p, at, live) => board(p, at, 'PIR', (x, y) => el('circle', { cx: x, cy: y, r: 0.9, fill: '#e9ecee' }) + dot(x, y, live?.sense[p.id])),
   ir: (p, at, live) => board(p, at, 'IR', (x, y) => el('circle', { cx: x, cy: y - 0.6, r: 0.45, fill: '#cfe3ff' }) + el('circle', { cx: x, cy: y + 0.6, r: 0.45, fill: '#23282b' }) + dot(x, y, live?.sense[p.id])),
@@ -236,7 +258,7 @@ const DRAW = {
 DRAW.button4 = DRAW.button;
 
 // 4자리 7세그먼트의 다리 이름은 선을 꽂는 구멍을 비켜 바깥에, 선 위에 쓴다
-const seg4Names = (p, at) => at.map((q, i) => pinTag(q.x + (q.x < at[11].x ? -2.6 : 2.6), q.y, p.legs[i])).join('');
+const seg4Names = (p, at) => at.map((q, i) => pinTag(q.x, q.y + (i < 6 ? 1.87 : -1.87), p.legs[i])).join('');
 
 // live: 동작을 보여 줄 때 { press, turn, sense, out: { 부품: 값 } }
 // over: 선 위에 그리는 층
